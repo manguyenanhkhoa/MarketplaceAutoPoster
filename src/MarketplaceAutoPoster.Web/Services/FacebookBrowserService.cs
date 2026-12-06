@@ -23,6 +23,11 @@ public sealed class FacebookBrowserService : IAsyncDisposable
             : Path.GetFullPath(configured);
         _profileDirectory = Path.Combine(dataDirectory, "FacebookBrowserProfile");
         Directory.CreateDirectory(_profileDirectory);
+        if (!OperatingSystem.IsWindows())
+        {
+            try { File.SetUnixFileMode(_profileDirectory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute); }
+            catch (PlatformNotSupportedException) { }
+        }
     }
 
     public async Task<FacebookSessionStatus> OpenLoginAsync()
