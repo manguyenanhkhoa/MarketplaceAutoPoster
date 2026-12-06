@@ -34,7 +34,7 @@
     .image-card{min-width:0;border:1px solid #e4e9f2;border-radius:11px;overflow:hidden;background:#fff;cursor:grab}
     .image-card.dragging{opacity:.4;border:2px dashed #2457db}.image-card img{display:block;width:100%;height:105px;object-fit:cover;background:#eef2f7}
     .image-name{font-size:10px;color:#667085;padding:5px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .image-actions{display:flex;justify-content:space-between;padding:0 5px 6px;gap:4px}.image-actions button{border:0;border-radius:6px;padding:5px 7px;font-size:10px;background:#edf1f7;cursor:pointer}.image-actions button.remove{background:#fff0ef;color:#b42318}
+    .image-actions{display:flex;justify-content:space-between;padding:0 5px 6px;gap:4px}.image-actions button,.image-actions a{border:0;border-radius:6px;padding:5px 7px;font-size:10px;background:#edf1f7;cursor:pointer;text-decoration:none;color:#23304a}.image-actions a{background:#e8f2ff;color:#1e40af}.image-actions button.remove{background:#fff0ef;color:#b42318}
     .group-checks{display:grid;gap:7px;max-height:180px;overflow:auto;border:1px solid #e5e9f0;border-radius:10px;padding:9px}
     .group-check{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#344054}.group-check input{width:auto;margin:2px 0 0;accent-color:#2457db}.group-check a{font-size:10px;color:#2457db;text-decoration:none;margin-left:auto}
     .group-row{border-top:1px solid #edf0f5;padding:10px 0;display:flex;gap:9px;align-items:center;justify-content:space-between}
@@ -92,7 +92,7 @@
           <label>Chọn nhóm mục tiêu cho listing này</label>
           <div id="listingGroupChecks" class="group-checks"><div class="empty">Bạn chưa thêm nhóm nào.</div></div>
           <div class="muted" style="margin-top:6px">Lựa chọn này giúp lưu nhóm cần đăng và nhắc lại khi mở Facebook; ứng dụng không tự tick nhóm trên Facebook.</div>
-          <div class="form-actions"><button class="btn primary" type="submit">Lưu tin đăng</button><button class="btn danger" type="button" id="deleteBtn" onclick="deleteCurrent()" disabled>Xóa tin</button><button class="btn dark" type="button" onclick="openMarketplace()">Mở form Marketplace</button></div>
+          <div class="form-actions"><button class="btn primary" type="submit">Lưu tin đăng</button><button class="btn danger" type="button" id="deleteBtn" onclick="deleteCurrent()" disabled>Xóa tin</button><button class="btn" type="button" onclick="copyListingContent()">Copy nội dung</button><button class="btn dark" type="button" onclick="openMarketplace()">Mở form Marketplace</button></div>
         </form>
       </div>
 
@@ -234,7 +234,7 @@ function renderImageItems(){
   const root=$('imageGrid');
   root.innerHTML=imageItems.map((item,index)=>{
     const preview=item.url?'<img src="'+esc(item.url)+'" alt="Ảnh '+(index+1)+'">':'<div style="height:105px;display:grid;place-items:center;background:#f2f4f7;color:#667085;font-size:11px">Ảnh cũ</div>';
-    return '<div class="image-card" draggable="true" data-index="'+index+'">'+preview+'<div class="image-name">'+(index+1)+'. '+esc(item.name)+'</div><div class="image-actions"><button type="button" onclick="moveImage('+index+',-1)" '+(index===0?'disabled':'')+'>↑</button><button type="button" onclick="moveImage('+index+',1)" '+(index===imageItems.length-1?'disabled':'')+'>↓</button><button type="button" class="remove" onclick="removeImage('+index+')">Xóa</button></div></div>';
+    const download=item.url?'<a href="'+esc(item.url)+'" download="'+esc(item.name)+'">Tải</a>':''; return '<div class="image-card" draggable="true" data-index="'+index+'">'+preview+'<div class="image-name">'+(index+1)+'. '+esc(item.name)+'</div><div class="image-actions"><button type="button" onclick="moveImage('+index+',-1)" '+(index===0?'disabled':'')+'>↑</button><button type="button" onclick="moveImage('+index+',1)" '+(index===imageItems.length-1?'disabled':'')+'>↓</button>'+download+'<button type="button" class="remove" onclick="removeImage('+index+')">Xóa</button></div></div>';
   }).join('');
   $('imageHint').textContent=imageItems.length+' ảnh · kéo thả để đổi thứ tự; điện thoại dùng ↑ ↓. Ảnh cũ dạng đường dẫn local cần tải lên lại.';
 }
@@ -336,6 +336,21 @@ async function cancelSchedule(id){
   if(!confirm('Hủy lịch này?'))return;
   try{await request('/api/schedules/'+id+'/cancel',{method:'PUT'});toast('Đã hủy lịch.');await loadAll();}
   catch(error){toast('Hủy lịch thất bại: '+error.message);}
+}
+async function copyListingContent(){
+  const groupList=groupNames(getSelectedGroupIds());
+  const content=[
+    'TITLE: '+$('title').value.trim(),
+    'PRICE: '+$('price').value+' VND',
+    'LOCATION: '+$('location').value.trim(),
+    '',
+    $('description').value.trim(),
+    '',
+    'TARGET GROUPS:',
+    ...(groupList.length?groupList.map(name=>'- '+name):['(Chưa chọn nhóm)'])
+  ].join('\n');
+  try{await navigator.clipboard.writeText(content);toast('Đã copy nội dung và danh sách nhóm mục tiêu.');}
+  catch(error){toast('Không copy được. Hãy cấp quyền Clipboard cho trình duyệt.');}
 }
 async function refreshFacebookStatus(){
   try{
