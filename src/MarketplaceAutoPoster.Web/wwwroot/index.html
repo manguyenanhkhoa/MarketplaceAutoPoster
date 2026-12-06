@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101828">
+  <title>Marketplace Auto Poster · Admin</title>
+  <style>
+    :root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#101828;background:#f4f6fa;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}
+    .top{background:#101828;color:white;padding:22px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .brand{font-size:19px;font-weight:750;letter-spacing:-.3px}.sub{color:#aab4c5;font-size:12px;margin-top:4px}
+    .wrap{max-width:1180px;margin:24px auto;padding:0 18px}.notice{border:1px solid #f3d08a;background:#fff8e7;color:#7b4f08;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5;margin-bottom:18px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}.stat,.panel{background:white;border:1px solid #e7eaf0;border-radius:16px;box-shadow:0 4px 16px #10182808}
+    .stat{padding:17px}.stat span{color:#667085;font-size:13px}.stat strong{display:block;font-size:27px;margin-top:5px}
+    .layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(310px,.8fr);gap:16px;align-items:start}
+    .panel{padding:18px;margin-bottom:16px}.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.head h2{font-size:16px;margin:0}
+    .muted{color:#667085;font-size:12px}.list{display:grid;gap:10px}.item{border:1px solid #e7eaf0;border-radius:12px;padding:13px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .item h3{font-size:14px;margin:0 0 5px}.item p{font-size:12px;color:#667085;margin:0 0 8px;line-height:1.45;overflow-wrap:anywhere}
+    .price{font-weight:700;color:#1d4ed8;font-size:13px}.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+    .btn{border:0;border-radius:9px;padding:9px 12px;background:#e9eef8;color:#23304a;cursor:pointer;font-weight:650;font-size:12px}
+    .btn.primary{background:#2457db;color:white}.btn.dark{background:#101828;color:white}.btn.danger{background:#fff0ef;color:#b42318}.btn:disabled{opacity:.5;cursor:not-allowed}
+    label{display:block;font-size:12px;font-weight:650;color:#344054;margin:12px 0 5px}
+    input,textarea,select{width:100%;border:1px solid #d8deea;border-radius:9px;padding:10px 11px;background:#fff;color:#101828;outline:none}
+    input:focus,textarea:focus,select:focus{border-color:#5478e8;box-shadow:0 0 0 3px #2457db18}textarea{min-height:94px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+    .schedule{border-top:1px solid #edf0f5;padding:12px 0;display:flex;gap:10px;justify-content:space-between;align-items:center}
+    .schedule:first-child{border-top:0}.schedule strong{font-size:13px}.schedule small{display:block;color:#667085;margin-top:4px;font-size:11px}
+    .pill{font-size:10px;border-radius:99px;padding:4px 8px;background:#edf2ff;color:#294db5;white-space:nowrap}
+    .empty{color:#98a2b3;font-size:13px;text-align:center;padding:24px 8px}
+    #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#101828;color:#fff;padding:11px 15px;border-radius:10px;font-size:13px;box-shadow:0 8px 30px #10182830;display:none;max-width:90vw;z-index:5}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}.top{padding:17px 18px}.wrap{margin:16px auto}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}}
+    @media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.item{display:block}.actions{justify-content:flex-start;margin-top:10px}.row{grid-template-columns:1fr}.head{align-items:flex-start}}
+  </style>
+</head>
+<body>
+<header class="top">
+  <div><div class="brand">Marketplace Auto Poster</div><div class="sub">V2 · Bảng điều khiển quản lý tin đăng</div></div>
+  <button class="btn primary" onclick="loadAll()">↻ Làm mới</button>
+</header>
+<main class="wrap">
+  <div class="notice"><strong>Chế độ phát triển:</strong> API hiện chưa có đăng nhập/xác thực. Chỉ chạy trên máy cá nhân hoặc môi trường nội bộ tin cậy. Không public port này ra Internet/VPS trước khi bổ sung bảo mật. Lịch hiện chỉ được lưu, chưa tự đăng Facebook.</div>
+  <section class="stats">
+    <div class="stat"><span>Tổng tin đăng</span><strong id="total">0</strong></div>
+    <div class="stat"><span>Bản nháp</span><strong id="drafts">0</strong></div>
+    <div class="stat"><span>Lịch chờ</span><strong id="pending">0</strong></div>
+  </section>
+  <div class="layout">
+    <section>
+      <div class="panel">
+        <div class="head"><h2>Danh sách tin đăng</h2><button class="btn primary" onclick="newListing()">＋ Thêm tin</button></div>
+        <div id="listings" class="list"><div class="empty">Đang tải dữ liệu...</div></div>
+      </div>
+      <div class="panel">
+        <div class="head"><h2>Lịch đăng đã tạo</h2><span class="muted">Giờ hiển thị theo máy</span></div>
+        <div id="schedules"><div class="empty">Đang tải lịch...</div></div>
+      </div>
+    </section>
+    <aside>
+      <div class="panel">
+        <div class="head"><h2 id="formTitle">Tạo tin đăng</h2><button class="btn" onclick="resetForm()">Làm mới form</button></div>
+        <form id="listingForm">
+          <input id="listingId" type="hidden">
+          <label for="title">Tiêu đề *</label><input id="title" maxlength="200" required placeholder="Ví dụ: Studio apartment in District 4">
+          <div class="row">
+            <div><label for="price">Giá (VND)</label><input id="price" type="number" min="0" step="1000" value="0"></div>
+            <div><label for="category">Danh mục</label><select id="category"><option>Property Rentals</option><option>Room Rentals</option><option>Other Property</option></select></div>
+          </div>
+          <label for="location">Địa điểm</label><input id="location" maxlength="300" placeholder="Quận, TP.HCM">
+          <label for="imagePaths">Đường dẫn ảnh (phân cách bằng |)</label><input id="imagePaths" placeholder="C:\\Images\\room1.jpg|C:\\Images\\room2.jpg">
+          <label for="description">Mô tả</label><textarea id="description" maxlength="10000" placeholder="Mô tả căn hộ..."></textarea>
+          <div class="form-actions"><button class="btn primary" type="submit">Lưu tin đăng</button><button class="btn danger" type="button" id="deleteBtn" onclick="deleteCurrent()" disabled>Xóa tin</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="head"><h2>Lên lịch</h2></div>
+        <form id="scheduleForm">
+          <label for="scheduleListing">Chọn tin đăng</label><select id="scheduleListing" required><option value="">Chọn tin đăng...</option></select>
+          <label for="scheduledAt">Thời gian đăng dự kiến</label><input id="scheduledAt" type="datetime-local" required>
+          <label for="notes">Ghi chú</label><input id="notes" maxlength="500" placeholder="Ví dụ: Kiểm tra ảnh và giá trước khi đăng">
+          <div class="form-actions"><button class="btn dark" type="submit">＋ Lưu lịch</button></div>
+        </form>
+      </div>
+    </aside>
+  </div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+let listings = [];
+let schedules = [];
+const $ = id => document.getElementById(id);
+const money = value => new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(Number(value||0));
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(message){const el=$('toast');el.textContent=message;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',2800);}
+async function request(url, options={}) {
+  const response=await fetch(url,{headers:{'Content-Type':'application/json',...(options.headers||{})},...options});
+  if(!response.ok){let message=response.status+' '+response.statusText;try{const data=await response.json();message=data.detail||data.title||JSON.stringify(data.errors||data);}catch{}throw new Error(message);}
+  if(response.status===204)return null;
+  return response.json();
+}
+async function loadAll(){
+  try{
+    [listings,schedules]=await Promise.all([request('/api/listings'),request('/api/schedules')]);
+    renderListings();renderSchedules();renderStats();renderSelect();
+  }catch(error){toast('Không tải được dữ liệu: '+error.message);}
+}
+function renderStats(){
+  $('total').textContent=listings.length;
+  $('drafts').textContent=listings.filter(x=>x.status==='Draft').length;
+  $('pending').textContent=schedules.filter(x=>x.status==='Pending').length;
+}
+function renderListings(){
+  const root=$('listings');
+  if(!listings.length){root.innerHTML='<div class="empty">Chưa có tin đăng. Tạo tin đầu tiên ở khung bên phải.</div>';return;}
+  root.innerHTML=listings.map(x=>'<article class="item"><div><h3>'+esc(x.title)+'</h3><p>'+esc(x.location||'Chưa có địa điểm')+' · '+esc(x.category)+'</p><div class="price">'+money(x.price)+'</div><span class="pill">'+esc(x.status)+'</span></div><div class="actions"><button class="btn" onclick="editListing('+x.id+')">Sửa</button><button class="btn" onclick="startSchedule('+x.id+')">Lên lịch</button></div></article>').join('');
+}
+function renderSchedules(){
+  const root=$('schedules');
+  if(!schedules.length){root.innerHTML='<div class="empty">Chưa có lịch nào.</div>';return;}
+  root.innerHTML=schedules.map(x=>'<div class="schedule"><div><strong>'+esc(x.listingTitle)+'</strong><small>'+new Date(x.scheduledAtUtc).toLocaleString('vi-VN')+' · '+esc(x.notes||'Không có ghi chú')+'</small><span class="pill">'+esc(x.status)+'</span></div>'+(x.status==='Pending'?'<button class="btn danger" onclick="cancelSchedule('+x.id+')">Hủy lịch</button>':'')).join('');
+}
+function renderSelect(){
+  const select=$('scheduleListing');const current=select.value;
+  select.innerHTML='<option value="">Chọn tin đăng...</option>'+listings.map(x=>'<option value="'+x.id+'">'+esc(x.title)+'</option>').join('');
+  if(current)select.value=current;
+}
+function resetForm(){
+  $('listingForm').reset();$('listingId').value='';$('price').value='0';$('formTitle').textContent='Tạo tin đăng';$('deleteBtn').disabled=true;
+}
+function newListing(){resetForm();$('title').focus();}
+function editListing(id){
+  const x=listings.find(item=>item.id===id);if(!x)return;
+  $('listingId').value=x.id;$('title').value=x.title;$('price').value=x.price;$('category').value=x.category;
+  $('location').value=x.location;$('imagePaths').value=x.imagePaths;$('description').value=x.description;
+  $('formTitle').textContent='Chỉnh sửa tin #'+x.id;$('deleteBtn').disabled=false;
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+$('listingForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const id=$('listingId').value;
+  const body={title:$('title').value.trim(),price:Number($('price').value||0),category:$('category').value,location:$('location').value.trim(),imagePaths:$('imagePaths').value.trim(),description:$('description').value.trim(),status:'Draft'};
+  try{
+    await request(id?'/api/listings/'+id:'/api/listings',{method:id?'PUT':'POST',body:JSON.stringify(body)});
+    toast(id?'Đã cập nhật tin đăng.':'Đã tạo tin đăng.');resetForm();await loadAll();
+  }catch(error){toast('Lưu thất bại: '+error.message);}
+});
+async function deleteCurrent(){
+  const id=$('listingId').value;if(!id)return;
+  if(!confirm('Xóa tin đăng này? Các lịch liên quan cũng sẽ bị xóa.'))return;
+  try{await request('/api/listings/'+id,{method:'DELETE'});resetForm();toast('Đã xóa tin đăng.');await loadAll();}
+  catch(error){toast('Xóa thất bại: '+error.message);}
+}
+function startSchedule(id){$('scheduleListing').value=String(id);$('scheduledAt').focus();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
+$('scheduleForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const localValue=$('scheduledAt').value;
+  const body={listingId:Number($('scheduleListing').value),scheduledAtUtc:new Date(localValue).toISOString(),notes:$('notes').value.trim()};
+  try{await request('/api/schedules',{method:'POST',body:JSON.stringify(body)});$('scheduleForm').reset();toast('Đã lưu lịch dự kiến. Đây chưa phải thao tác đăng bài.');await loadAll();}
+  catch(error){toast('Không lưu được lịch: '+error.message);}
+});
+async function cancelSchedule(id){
+  if(!confirm('Hủy lịch này?'))return;
+  try{await request('/api/schedules/'+id+'/cancel',{method:'PUT'});toast('Đã hủy lịch.');await loadAll();}
+  catch(error){toast('Hủy lịch thất bại: '+error.message);}
+}
+loadAll();
+</script>
+</body>
+</html>
