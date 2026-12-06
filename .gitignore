@@ -1,0 +1,36 @@
+﻿# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Browser session and authentication
+BrowserProfile/
+**/BrowserProfile/
+.playwright/
+playwright/.auth/
+**/Cookies
+
+# Local data
+Uploads/
+Logs/
+data/
+
+# Secrets
+.env
+.env.*
+secrets.json
+appsettings.*.json
+
+# Temporary files
+*.log
+*.tmp
+*.zip
