@@ -150,7 +150,7 @@
   </div>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
-<script async defer crossorigin="anonymous" src="https://connect.facebook.net/vi_VN/sdk.js"></script>
+
 <script>
 let listings = [];
 let schedules = [];
@@ -502,6 +502,11 @@ function openMarketplace(){
   },true);
 }
 loadAll();
+const facebookSdkScript=document.createElement('script');
+facebookSdkScript.async=true;
+facebookSdkScript.defer=true;
+facebookSdkScript.src='https://connect.facebook.net/vi_VN/sdk.js';
+document.head.appendChild(facebookSdkScript);
 </script>
 </body>
 </html>
