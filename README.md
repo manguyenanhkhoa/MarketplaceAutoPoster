@@ -24,8 +24,8 @@ dotnet run --project .\src\MarketplaceAutoPoster\MarketplaceAutoPoster.csproj
 - Ảnh được lưu trên server trong thư mục dữ liệu, database chỉ giữ tên file theo thứ tự; không cần lưu đường dẫn từ máy người dùng.
 - Quản lý danh sách URL nhóm Facebook do người dùng tự thêm.
 - Chọn các nhóm mục tiêu cho từng listing.
-- Mở cửa sổ Chromium có profile riêng để người dùng đăng nhập Facebook thủ công.
-- Mở trang tạo listing Marketplace sau khi người dùng xác nhận đã đăng nhập.
+- Mở Facebook login và trang tạo listing Marketplace trong tab mới của trình duyệt người dùng.
+- Đăng nhập/2FA bằng phiên Chrome/Edge hiện tại; ứng dụng không nhận mật khẩu hoặc đọc cookie.
 - CRUD lịch dự kiến và hủy lịch trong SQLite.
 
 ### Chạy Web Admin local trên Windows
@@ -33,19 +33,12 @@ dotnet run --project .\src\MarketplaceAutoPoster\MarketplaceAutoPoster.csproj
 ~~~powershell
 dotnet restore
 dotnet build .\src\MarketplaceAutoPoster.Web\MarketplaceAutoPoster.Web.csproj
-.\src\MarketplaceAutoPoster.Web\bin\Debug\net10.0\playwright.ps1 install chromium
 dotnet run --project .\src\MarketplaceAutoPoster.Web\MarketplaceAutoPoster.Web.csproj
 ~~~
 
-Mở dashboard tại http://localhost:5080/ và Swagger tại http://localhost:5080/swagger.
+Mở dashboard tại http://localhost:5080/ và Swagger tại http://localhost:5080/swagger. Không cần cài Playwright Chromium cho Web Admin.
 
-Nếu PowerShell báo không tìm thấy pwsh, chạy script bằng Windows PowerShell:
-
-~~~powershell
-powershell -ExecutionPolicy Bypass -File ".\src\MarketplaceAutoPoster.Web\bin\Debug\net10.0\playwright.ps1" install chromium
-~~~
-
-Cửa sổ Facebook được mở trên máy đang chạy Web API. Nếu truy cập Web Admin từ điện thoại trong tương lai, cửa sổ đăng nhập vẫn xuất hiện trên máy chủ chạy API, không xuất hiện trên điện thoại.
+Nút đăng nhập mở tab Facebook trong chính trình duyệt đang sử dụng Web Admin. Mật khẩu và cookie ở trong profile Chrome/Edge do trình duyệt quản lý; Web API không nhận hoặc lưu chúng. Khi mở Web Admin trên điện thoại, tab Facebook cũng mở trên chính điện thoại đó.
 
 ### Quản lý nhóm Facebook — giới hạn nền tảng
 
@@ -59,10 +52,6 @@ Bạn có thể thêm URL nhóm mình biết, lưu tên/ghi chú, rồi chọn n
 - GET/POST/PUT/DELETE /api/groups
 - POST /api/media/upload
 - GET /api/media/{fileName}
-- GET /api/facebook/status
-- POST /api/facebook/login/open
-- POST /api/facebook/login/confirm
-- POST /api/facebook/marketplace/open
 - GET/POST /api/schedules
 - PUT /api/schedules/{id}/cancel
 
@@ -77,7 +66,7 @@ Trên Linux/VPS, đặt biến môi trường MPA_DATA_DIR thành thư mục per
 
 ### Bảo mật
 
-Web API hiện chưa có đăng nhập quản trị/phân quyền. Chỉ chạy local trên máy tin cậy. Không public port lên Internet, reverse proxy ra ngoài hoặc triển khai VPS có thể truy cập công khai trước khi bổ sung authentication, authorization, HTTPS, bảo vệ CSRF phù hợp, rate limiting và quản lý secrets. Không chia sẻ, commit hoặc tải lên FacebookBrowserProfile. Không lưu mật khẩu Facebook trong ứng dụng; người dùng đăng nhập trực tiếp trong cửa sổ Chromium.
+Web API hiện chưa có đăng nhập quản trị/phân quyền. Chỉ chạy local trên máy tin cậy. Không public port lên Internet, reverse proxy ra ngoài hoặc triển khai VPS có thể truy cập công khai trước khi bổ sung authentication, authorization, HTTPS, bảo vệ CSRF phù hợp, rate limiting và quản lý secrets. Không lưu mật khẩu/cookie Facebook trong ứng dụng; người dùng đăng nhập trực tiếp trên facebook.com bằng trình duyệt bình thường.
 
 ### Chưa triển khai
 
