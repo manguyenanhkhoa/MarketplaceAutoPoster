@@ -39,4 +39,3 @@ public sealed record TargetGroupDto(int Id, string Name, string Url, string Note
 
 public sealed record UploadedMediaDto(string FileName, string Url, string ContentType, long SizeBytes);
 
-public sealed record FacebookSessionStatus(bool BrowserRunning, bool UserConfirmedLogin, string Message);
