@@ -7,7 +7,6 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddSingleton<SqliteStore>();
 builder.Services.AddSingleton<MediaStorage>();
-builder.Services.AddSingleton<FacebookBrowserService>();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
@@ -122,25 +121,6 @@ schedules.MapPost("/", async (ScheduleInput input, SqliteStore store, Cancellati
 });
 schedules.MapPut("/{id:int}/cancel", async (int id, SqliteStore store, CancellationToken ct) =>
     await store.CancelScheduleAsync(id, ct) ? Results.NoContent() : Results.NotFound());
-
-var facebook = app.MapGroup("/api/facebook");
-facebook.MapGet("/status", (FacebookBrowserService browser) => Results.Ok(browser.GetStatus()));
-facebook.MapPost("/login/open", async (FacebookBrowserService browser) =>
-{
-    try { return Results.Ok(await browser.OpenLoginAsync()); }
-    catch (Exception ex) { return Results.Problem(title: "Không mở được Facebook", detail: ex.Message, statusCode: 503); }
-});
-facebook.MapPost("/login/confirm", (FacebookBrowserService browser) =>
-{
-    try { return Results.Ok(browser.ConfirmManualLogin()); }
-    catch (InvalidOperationException ex) { return Results.BadRequest(new { message = ex.Message }); }
-});
-facebook.MapPost("/marketplace/open", async (FacebookBrowserService browser) =>
-{
-    try { return Results.Ok(await browser.OpenMarketplaceComposerAsync()); }
-    catch (InvalidOperationException ex) { return Results.BadRequest(new { message = ex.Message }); }
-    catch (Exception ex) { return Results.Problem(title: "Không mở được Marketplace", detail: ex.Message, statusCode: 503); }
-});
 
 app.Run();
 
