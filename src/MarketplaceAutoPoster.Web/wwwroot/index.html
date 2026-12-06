@@ -394,7 +394,7 @@ function initializeFacebookSdk(appId){
   if(!facebookSdkReady||!window.FB)return;
   if(facebookInitialized)return;
   try{
-    FB.init({appId,cookie:true,xfbml:false,version:'v26.0'});
+    FB.init({appId,cookie:true,xfbml:false,version:'v27.0'});
     facebookInitialized=true;
     FB.getLoginStatus(handleFacebookLoginStatus,true);
   }catch(error){
