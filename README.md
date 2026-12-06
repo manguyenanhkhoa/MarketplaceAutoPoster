@@ -1,54 +1,35 @@
-# Marketplace Auto Poster – Starter V1
+# Marketplace Auto Poster V2
 
-## Chức năng
-- Quản lý listing căn hộ trong SQLite.
-- Lưu tiêu đề, giá, mô tả, địa điểm, danh mục và đường dẫn ảnh.
-- Import CSV.
-- Mở Chromium với viewport mobile và persistent browser profile.
-- Mở Facebook Marketplace Mobile Web để người dùng tự kiểm tra và xác nhận.
+V1 is a Windows WPF desktop application. V2 introduces a separate ASP.NET Core Web API so listings and scheduled-post records can be managed from a phone or laptop.
 
-**Giới hạn:** Phiên bản này không tự động submit bài đăng, không vượt CAPTCHA, xác minh tài khoản, rate limit hoặc các cơ chế bảo vệ. Cấu trúc trang Facebook thay đổi theo tài khoản/khu vực/thử nghiệm; người dùng cần kiểm tra giao diện thực tế.
+## Projects
 
-## Môi trường
-- Windows 11 64-bit
-- .NET 10 SDK
-- Visual Studio 2022 workload ".NET desktop development" hoặc VS Code + C# Dev Kit
-- Android Studio (tùy chọn để kiểm tra trên Android Emulator)
+- `src/MarketplaceAutoPoster`: existing WPF app (preserved).
+- `src/MarketplaceAutoPoster.Web`: ASP.NET Core Web API.
+- Both projects use the same SQLite database file when configured to the same data directory. On Windows, the default is `%LOCALAPPDATA%\\MarketplaceAutoPoster\\marketplace.db`. On Linux/VPS, set `MPA_DATA_DIR` to a persistent writable directory.
 
-Vì cấu hình dùng Mobile Web, Playwright Chromium trên laptop mới là trình duyệt thực hiện công việc. Android Emulator chỉ phục vụ kiểm tra tương thích, không bắt buộc để chạy app.
-
-## Chạy
-Mở solution `MarketplaceAutoPoster.sln`, restore NuGet và build. Sau đó cài Chromium:
+## Run Web API
 
 ```powershell
-dotnet build .\src\MarketplaceAutoPoster\MarketplaceAutoPoster.csproj
-pwsh .\src\MarketplaceAutoPoster\bin\Debug\net10.0-windows\playwright.ps1 install chromium
+dotnet restore
+dotnet run --project .\\src\\MarketplaceAutoPoster.Web\\MarketplaceAutoPoster.Web.csproj
 ```
 
-Nếu chưa có PowerShell 7 (`pwsh`), thử Windows PowerShell:
+Open Swagger at the URL printed by ASP.NET Core, usually `/swagger` in Development.
 
-```powershell
-.\src\MarketplaceAutoPoster\bin\Debug\net10.0-windows\playwright.ps1 install chromium
-```
+## V2 API
 
-Chạy ứng dụng:
+- `GET /api/listings`
+- `GET /api/listings/{id}`
+- `POST /api/listings`
+- `PUT /api/listings/{id}`
+- `DELETE /api/listings/{id}`
+- `GET /api/schedules`
+- `POST /api/schedules`
+- `PUT /api/schedules/{id}/cancel`
 
-```powershell
-dotnet run --project .\src\MarketplaceAutoPoster\MarketplaceAutoPoster.csproj
-```
+A schedule is a persisted queue record only. It does not submit a listing to Facebook. A future worker must enforce Facebook's rules and require manual user review/confirmation. Do not automate around CAPTCHA, identity checks, rate limits, or platform safeguards.
 
-## CSV mẫu
-Header:
-`Title,Price,Description,Location,Category,ImagePaths`
+## Security note
 
-```csv
-Title,Price,Description,Location,Category,ImagePaths
-"Studio apartment near District 4",9000000,"Furnished studio, balcony","District 4, Ho Chi Minh City","Property Rentals","C:\Listings\room1.jpg|C:\Listings\room2.jpg"
-```
-Giá dùng số thuần, ví dụ `9000000`. Nhiều ảnh phân cách bằng dấu `|`.
-
-## Dữ liệu
-Database và profile trình duyệt nằm tại:
-`%LOCALAPPDATA%\MarketplaceAutoPoster\`
-
-Không lưu mật khẩu Facebook trong ứng dụng; đăng nhập thủ công trong cửa sổ Chromium.
+This initial API is intended for local development. Do not expose it directly to the public internet until authentication, authorization, HTTPS, rate limiting, and secure secret/configuration management are added. Protect the SQLite database, listing images, and browser profile as private data.
