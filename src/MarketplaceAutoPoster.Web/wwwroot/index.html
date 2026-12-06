@@ -41,6 +41,12 @@
     .group-row:first-child{border-top:0}.group-row strong{font-size:12px}.group-row small{display:block;color:#667085;font-size:10px;overflow-wrap:anywhere;margin-top:3px}
     .fb-status{padding:10px 12px;border-radius:10px;background:#f3f5f9;color:#475467;font-size:12px;line-height:1.5;margin-bottom:10px}
     .fb-status.connected{background:#ecfdf3;color:#067647}.fb-status.warning{background:#fff8e7;color:#7b4f08}
+    .fb-account{display:flex;align-items:center;gap:11px;border:1px solid #e4e9f2;border-radius:12px;padding:10px;margin:10px 0}
+    .fb-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#e9eef5;flex:0 0 auto}
+    .fb-account strong{display:block;font-size:13px}.fb-account small{display:block;color:#667085;font-size:10px;margin-top:3px;overflow-wrap:anywhere}
+    .fb-badge{margin-left:auto;font-size:10px;padding:5px 8px;border-radius:99px;background:#dcfce7;color:#166534;white-space:nowrap}
+    .fb-config{background:#f8faff;border:1px solid #e5ebf5;padding:11px;border-radius:12px;margin-bottom:11px}
+    .fb-config p{margin:0 0 7px;font-size:11px;line-height:1.5;color:#667085}
     #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#101828;color:#fff;padding:11px 15px;border-radius:10px;font-size:13px;box-shadow:0 8px 30px #10182830;display:none;max-width:90vw;z-index:5}
     @media(max-width:860px){.layout{grid-template-columns:1fr}.top{padding:17px 18px}.wrap{margin:16px auto}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}}
     @media(max-width:440px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.item{display:block}.actions{justify-content:flex-start;margin-top:10px}.row{grid-template-columns:1fr}.head{align-items:flex-start}.image-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.image-card img{height:125px}}
@@ -110,16 +116,24 @@
       </div>
 
       <div class="panel">
-        <div class="head"><h2>Kết nối Facebook</h2><button class="btn" onclick="refreshFacebookStatus()">Kiểm tra</button></div>
-        <div id="facebookStatus" class="fb-status">Chưa xác nhận đăng nhập Facebook trong trình duyệt này.</div>
+        <div class="head"><h2>Tài khoản Facebook</h2><button class="btn" type="button" onclick="refreshFacebookStatus()">Làm mới trạng thái</button></div>
+        <div class="fb-config">
+          <label for="facebookAppId">Meta App ID</label>
+          <input id="facebookAppId" inputmode="numeric" autocomplete="off" placeholder="Nhập App ID từ Meta for Developers">
+          <div class="form-actions"><button class="btn" type="button" onclick="saveFacebookAppId()">Lưu App ID</button></div>
+          <p>App ID là mã công khai, không phải App Secret. Facebook Login cần một Meta App và quyền public_profile. Không nhập App Secret vào đây.</p>
+        </div>
+        <div id="facebookStatus" class="fb-status warning">Chưa cấu hình Facebook Login.</div>
+        <div id="facebookAccount"></div>
         <div class="form-actions">
-          <button class="btn primary" type="button" onclick="connectFacebook()">Mở đăng nhập Facebook</button>
-          <button class="btn" type="button" onclick="confirmFacebookLogin()">Tôi đã đăng nhập</button>
+          <button class="btn primary" type="button" onclick="connectFacebook()">Kết nối tài khoản Facebook</button>
+          <button class="btn" type="button" onclick="openFacebookHome()">Mở Facebook / đổi nick</button>
         </div>
         <div class="form-actions">
           <button class="btn dark" type="button" onclick="openMarketplace()">Mở trang tạo listing</button>
+          <button class="btn danger" type="button" onclick="clearSavedFacebookProfile()">Xóa thông tin nick đã lưu</button>
         </div>
-        <div class="muted" style="margin-top:9px">Đăng nhập và 2FA diễn ra trực tiếp trên Facebook trong tab mới, bằng phiên đăng nhập của Chrome/Edge đang dùng. Nút xác nhận chỉ lưu lựa chọn trên trình duyệt hiện tại; ứng dụng không đọc cookie, không nhận mật khẩu và không tự xác minh tài khoản.</div>
+        <div class="muted" style="margin-top:9px">Khi tài khoản Facebook đang đăng nhập trong cùng Chrome/Edge, Facebook Login có thể nhận diện phiên đó và hiển thị bước “Continue as…”. Khoa vẫn cần chấp thuận kết nối app. Tên/avatar lấy từ public_profile; app không đọc cookie, mật khẩu hoặc lưu access token.</div>
       </div>
 
       <div class="panel">
@@ -136,6 +150,7 @@
   </div>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/vi_VN/sdk.js"></script>
 <script>
 let listings = [];
 let schedules = [];
@@ -352,33 +367,139 @@ async function copyListingContent(){
   try{await navigator.clipboard.writeText(content);toast('Đã copy nội dung và danh sách nhóm mục tiêu.');}
   catch(error){toast('Không copy được. Hãy cấp quyền Clipboard cho trình duyệt.');}
 }
-async function refreshFacebookStatus(){
-  const confirmed=localStorage.getItem('mpaFacebookManualConfirmed')==='true';
-  const box=$('facebookStatus');
-  box.textContent=confirmed
-    ? 'Bạn đã xác nhận đăng nhập trong trình duyệt này. Trạng thái Facebook không được ứng dụng tự xác minh.'
-    : 'Chưa xác nhận đăng nhập Facebook trong trình duyệt này.';
-  box.className='fb-status '+(confirmed?'connected':'warning');
+let facebookSdkReady=false;
+let facebookInitialized=false;
+let facebookAccount=null;
+window.fbAsyncInit=function(){
+  facebookSdkReady=true;
+  const appId=localStorage.getItem('mpaFacebookAppId')||'';
+  $('facebookAppId').value=appId;
+  if(appId) initializeFacebookSdk(appId);
+  else showFacebookSetup();
+};
+function showFacebookSetup(){
+  $('facebookStatus').textContent='Cần Meta App ID để xác thực tài khoản và hiện avatar thật.';
+  $('facebookStatus').className='fb-status warning';
+  renderSavedFacebookProfile(false);
 }
-function connectFacebook(){
-  localStorage.setItem('mpaFacebookManualConfirmed','false');
-  window.open('https://www.facebook.com/login/','_blank','noopener,noreferrer');
-  toast('Đã mở Facebook trong tab mới. Đăng nhập và hoàn tất 2FA trực tiếp trên Facebook.');
-  refreshFacebookStatus();
+function saveFacebookAppId(){
+  const appId=$('facebookAppId').value.trim();
+  if(!/^\d{5,}$/.test(appId)){toast('App ID phải là chuỗi số hợp lệ.');return;}
+  localStorage.setItem('mpaFacebookAppId',appId);
+  localStorage.removeItem('mpaFacebookProfile');
+  toast('Đã lưu Meta App ID. Đang tải Facebook Login…');
+  window.location.reload();
 }
-function confirmFacebookLogin(){
-  localStorage.setItem('mpaFacebookManualConfirmed','true');
-  refreshFacebookStatus();
-  toast('Đã lưu xác nhận thủ công trên trình duyệt này.');
+function initializeFacebookSdk(appId){
+  if(!facebookSdkReady||!window.FB)return;
+  if(facebookInitialized)return;
+  try{
+    FB.init({appId,cookie:true,xfbml:false,version:'v26.0'});
+    facebookInitialized=true;
+    FB.getLoginStatus(handleFacebookLoginStatus,true);
+  }catch(error){
+    $('facebookStatus').textContent='Không khởi tạo được Facebook SDK: '+error.message;
+    $('facebookStatus').className='fb-status warning';
+  }
 }
-function openMarketplace(){
-  if(localStorage.getItem('mpaFacebookManualConfirmed')!=='true'){
-    toast('Hãy mở Facebook, đăng nhập thủ công rồi bấm Tôi đã đăng nhập.');
+function handleFacebookLoginStatus(response){
+  if(response&&response.status==='connected'){
+    loadFacebookProfile();
     return;
   }
-  const names=groupNames(getSelectedGroupIds());
-  window.open('https://www.facebook.com/marketplace/create/','_blank','noopener,noreferrer');
-  toast(names.length?'Đã mở Marketplace. Nhớ tự chọn nhóm trên Facebook: '+names.join(', '):'Đã mở trang tạo listing Marketplace.');
+  const saved=readSavedFacebookProfile();
+  $('facebookStatus').textContent=response&&response.status==='not_authorized'
+    ? 'Facebook đang mở nhưng tài khoản này chưa cấp quyền cho ứng dụng.'
+    : 'Chưa có phiên Facebook Login được cấp quyền cho ứng dụng trong trình duyệt này.';
+  $('facebookStatus').className='fb-status warning';
+  renderSavedFacebookProfile(false,saved);
+}
+function readSavedFacebookProfile(){
+  try{return JSON.parse(localStorage.getItem('mpaFacebookProfile')||'null');}
+  catch{return null;}
+}
+function renderSavedFacebookProfile(connected,profile=facebookAccount){
+  const root=$('facebookAccount');
+  if(!profile){root.innerHTML='';return;}
+  const avatar=profile.pictureUrl
+    ? '<img class="fb-avatar" src="'+esc(profile.pictureUrl)+'" alt="Facebook avatar" referrerpolicy="no-referrer">'
+    : '<div class="fb-avatar"></div>';
+  root.innerHTML='<div class="fb-account">'+avatar+'<div><strong>'+esc(profile.name||'Facebook user')+'</strong><small>ID: '+esc(profile.id||'—')+'</small><small>'+(connected?'Đã xác thực với Facebook Login':'Nick đã lưu lần trước · chưa xác thực phiên hiện tại')+'</small></div>'+(connected?'<span class="fb-badge">Đang kết nối</span>':'')+'</div>';
+}
+function loadFacebookProfile(){
+  if(!facebookInitialized||!window.FB)return;
+  FB.api('/me',{fields:'id,name,picture.width(160).height(160)'},function(profile){
+    if(!profile||profile.error||!profile.id){
+      $('facebookStatus').textContent='Đăng nhập thành công nhưng không lấy được hồ sơ: '+(profile?.error?.message||'Không có dữ liệu.');
+      $('facebookStatus').className='fb-status warning';
+      return;
+    }
+    facebookAccount={
+      id:String(profile.id),
+      name:profile.name||'Facebook user',
+      pictureUrl:profile.picture?.data?.url||'',
+      updatedAt:new Date().toISOString()
+    };
+    localStorage.setItem('mpaFacebookProfile',JSON.stringify(facebookAccount));
+    $('facebookStatus').textContent='Đã xác thực tài khoản Facebook bằng public_profile.';
+    $('facebookStatus').className='fb-status connected';
+    renderSavedFacebookProfile(true,facebookAccount);
+  });
+}
+function refreshFacebookStatus(){
+  if(!localStorage.getItem('mpaFacebookAppId')){
+    showFacebookSetup();
+    return;
+  }
+  if(!facebookInitialized){
+    $('facebookStatus').textContent='Facebook SDK đang tải. Kiểm tra kết nối mạng hoặc App ID.';
+    $('facebookStatus').className='fb-status warning';
+    return;
+  }
+  FB.getLoginStatus(handleFacebookLoginStatus,true);
+}
+function connectFacebook(){
+  if(!facebookInitialized){
+    toast('Hãy lưu Meta App ID trước. Không dùng App Secret.');
+    return;
+  }
+  FB.login(function(response){
+    if(response&&response.authResponse){
+      loadFacebookProfile();
+    }else{
+      $('facebookStatus').textContent='Bạn chưa cấp quyền Facebook Login. Nick hiện tại chưa được xác thực với app.';
+      $('facebookStatus').className='fb-status warning';
+      toast('Facebook Login đã bị hủy hoặc chưa được cấp quyền.');
+    }
+  },{scope:'public_profile',return_scopes:true});
+}
+function openFacebookHome(){
+  window.open('https://www.facebook.com/','_blank','noopener,noreferrer');
+  toast('Đổi tài khoản trên Facebook, quay lại đây rồi bấm Làm mới trạng thái.');
+}
+function clearSavedFacebookProfile(){
+  if(!confirm('Xóa tên/avatar đã lưu trong Marketplace Auto Poster? Thao tác này không đăng xuất Facebook.'))return;
+  localStorage.removeItem('mpaFacebookProfile');
+  facebookAccount=null;
+  renderSavedFacebookProfile(false,null);
+  refreshFacebookStatus();
+  toast('Đã xóa thông tin nick đã lưu trong ứng dụng.');
+}
+function openMarketplace(){
+  if(!facebookInitialized){
+    toast('Cần cấu hình Meta App ID và kết nối Facebook trước.');
+    return;
+  }
+  FB.getLoginStatus(function(response){
+    if(!response||response.status!=='connected'){
+      toast('Facebook Login chưa được xác thực. Hãy kết nối tài khoản trước.');
+      handleFacebookLoginStatus(response);
+      return;
+    }
+    const names=groupNames(getSelectedGroupIds());
+    window.open('https://www.facebook.com/marketplace/create/','_blank','noopener,noreferrer');
+    toast(names.length?'Đã mở Marketplace. Danh sách nhóm mục tiêu: '+names.join(', ')+'. Hãy tự chọn nhóm Facebook nếu giao diện cho phép.':'Đã mở trang tạo listing Marketplace.');
+  },true);
 }
 loadAll();
 </script>
