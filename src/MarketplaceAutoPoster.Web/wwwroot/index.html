@@ -380,7 +380,7 @@ window.fbAsyncInit=function(){
 function showFacebookSetup(){
   $('facebookStatus').textContent='Cần Meta App ID để xác thực tài khoản và hiện avatar thật.';
   $('facebookStatus').className='fb-status warning';
-  renderSavedFacebookProfile(false);
+  renderSavedFacebookProfile(false,readSavedFacebookProfile());
 }
 function saveFacebookAppId(){
   const appId=$('facebookAppId').value.trim();
@@ -494,6 +494,7 @@ function openMarketplace(){
   window.open('https://www.facebook.com/marketplace/create/','_blank','noopener,noreferrer');
   toast(names.length?'Đã mở Marketplace. Danh sách nhóm mục tiêu: '+names.join(', ')+'. Hãy tự chọn nhóm Facebook nếu giao diện cho phép.':'Đã mở trang tạo listing Marketplace.');
 }
+$('facebookAppId').value=localStorage.getItem('mpaFacebookAppId')||'';
 loadAll();
 const facebookSdkScript=document.createElement('script');
 facebookSdkScript.async=true;
