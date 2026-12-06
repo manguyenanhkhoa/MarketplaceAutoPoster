@@ -10,6 +10,8 @@ Chạy V1:
 
 ~~~powershell
 dotnet restore
+dotnet build .\src\MarketplaceAutoPoster\MarketplaceAutoPoster.csproj
+.\src\MarketplaceAutoPoster\bin\Debug\net10.0-windows\playwright.ps1 install chromium
 dotnet run --project .\src\MarketplaceAutoPoster\MarketplaceAutoPoster.csproj
 ~~~
 
@@ -38,7 +40,7 @@ dotnet run --project .\src\MarketplaceAutoPoster.Web\MarketplaceAutoPoster.Web.c
 
 Mở dashboard tại http://localhost:5080/ và Swagger tại http://localhost:5080/swagger. Không cần cài Playwright Chromium cho Web Admin.
 
-Nút đăng nhập mở tab Facebook trong chính trình duyệt đang sử dụng Web Admin. Mật khẩu và cookie ở trong profile Chrome/Edge do trình duyệt quản lý; Web API không nhận hoặc lưu chúng. Khi mở Web Admin trên điện thoại, tab Facebook cũng mở trên chính điện thoại đó.
+Nút đăng nhập mở tab Facebook trong chính trình duyệt đang sử dụng Web Admin. Mật khẩu và cookie ở trong profile Chrome/Edge do trình duyệt quản lý; Web API không nhận hoặc lưu chúng. Khi mở Web Admin trên điện thoại, tab Facebook cũng mở trên chính điện thoại đó. Trạng thái “đã đăng nhập” là xác nhận thủ công được lưu ở trình duyệt hiện tại, không phải xác minh tài khoản qua API.
 
 ### Quản lý nhóm Facebook — giới hạn nền tảng
 
