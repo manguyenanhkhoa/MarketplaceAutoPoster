@@ -34,3 +34,7 @@ appsettings.*.json
 *.log
 *.tmp
 *.zip
+
+# V2 uploaded media
+uploads/
+**/uploads/

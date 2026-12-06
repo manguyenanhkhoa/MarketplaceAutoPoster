@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101828">
+  <title>Marketplace Auto Poster · Admin</title>
+  <style>
+    :root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#101828;background:#f4f6fa;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}
+    .top{background:#101828;color:white;padding:20px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .brand{font-size:19px;font-weight:750;letter-spacing:-.3px}.sub{color:#aab4c5;font-size:12px;margin-top:4px}
+    .wrap{max-width:1180px;margin:24px auto;padding:0 18px}.notice{border:1px solid #f3d08a;background:#fff8e7;color:#7b4f08;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.55;margin-bottom:18px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}.stat,.panel{background:white;border:1px solid #e7eaf0;border-radius:16px;box-shadow:0 4px 16px #10182808}
+    .stat{padding:17px}.stat span{color:#667085;font-size:13px}.stat strong{display:block;font-size:27px;margin-top:5px}
+    .layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr);gap:16px;align-items:start}
+    .panel{padding:18px;margin-bottom:16px}.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.head h2{font-size:16px;margin:0}
+    .muted{color:#667085;font-size:12px;line-height:1.5}.list{display:grid;gap:10px}.item{border:1px solid #e7eaf0;border-radius:12px;padding:13px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .item h3{font-size:14px;margin:0 0 5px}.item p{font-size:12px;color:#667085;margin:0 0 8px;line-height:1.45;overflow-wrap:anywhere}
+    .price{font-weight:700;color:#1d4ed8;font-size:13px}.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+    .btn{border:0;border-radius:9px;padding:9px 12px;background:#e9eef8;color:#23304a;cursor:pointer;font-weight:650;font-size:12px}
+    .btn.primary{background:#2457db;color:white}.btn.dark{background:#101828;color:white}.btn.danger{background:#fff0ef;color:#b42318}.btn:disabled{opacity:.5;cursor:not-allowed}
+    label{display:block;font-size:12px;font-weight:650;color:#344054;margin:12px 0 5px}
+    input,textarea,select{width:100%;border:1px solid #d8deea;border-radius:9px;padding:10px 11px;background:#fff;color:#101828;outline:none}
+    input:focus,textarea:focus,select:focus{border-color:#5478e8;box-shadow:0 0 0 3px #2457db18}textarea{min-height:94px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+    .schedule{border-top:1px solid #edf0f5;padding:12px 0;display:flex;gap:10px;justify-content:space-between;align-items:center}
+    .schedule:first-child{border-top:0}.schedule strong{font-size:13px}.schedule small{display:block;color:#667085;margin-top:4px;font-size:11px}
+    .pill{display:inline-block;font-size:10px;border-radius:99px;padding:4px 8px;background:#edf2ff;color:#294db5;white-space:nowrap;margin:3px 3px 0 0}
+    .empty{color:#98a2b3;font-size:13px;text-align:center;padding:24px 8px}
+    .dropzone{border:1.5px dashed #b8c4d8;background:#f8faff;border-radius:12px;padding:16px;text-align:center;cursor:pointer}
+    .dropzone.dragover{border-color:#2457db;background:#edf3ff}.dropzone strong{display:block;font-size:13px;margin-bottom:4px}.dropzone span{font-size:11px;color:#667085}
+    .image-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}
+    .image-card{min-width:0;border:1px solid #e4e9f2;border-radius:11px;overflow:hidden;background:#fff;cursor:grab}
+    .image-card.dragging{opacity:.4;border:2px dashed #2457db}.image-card img{display:block;width:100%;height:105px;object-fit:cover;background:#eef2f7}
+    .image-name{font-size:10px;color:#667085;padding:5px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .image-actions{display:flex;justify-content:space-between;padding:0 5px 6px;gap:4px}.image-actions button,.image-actions a{border:0;border-radius:6px;padding:5px 7px;font-size:10px;background:#edf1f7;cursor:pointer;text-decoration:none;color:#23304a}.image-actions a{background:#e8f2ff;color:#1e40af}.image-actions button.remove{background:#fff0ef;color:#b42318}
+    .group-checks{display:grid;gap:7px;max-height:180px;overflow:auto;border:1px solid #e5e9f0;border-radius:10px;padding:9px}
+    .group-check{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#344054}.group-check input{width:auto;margin:2px 0 0;accent-color:#2457db}.group-check a{font-size:10px;color:#2457db;text-decoration:none;margin-left:auto}
+    .group-row{border-top:1px solid #edf0f5;padding:10px 0;display:flex;gap:9px;align-items:center;justify-content:space-between}
+    .group-row:first-child{border-top:0}.group-row strong{font-size:12px}.group-row small{display:block;color:#667085;font-size:10px;overflow-wrap:anywhere;margin-top:3px}
+    .fb-status{padding:10px 12px;border-radius:10px;background:#f3f5f9;color:#475467;font-size:12px;line-height:1.5;margin-bottom:10px}
+    .fb-status.connected{background:#ecfdf3;color:#067647}.fb-status.warning{background:#fff8e7;color:#7b4f08}
+    .fb-account{display:flex;align-items:center;gap:11px;border:1px solid #e4e9f2;border-radius:12px;padding:10px;margin:10px 0}
+    .fb-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#e9eef5;flex:0 0 auto}
+    .fb-account strong{display:block;font-size:13px}.fb-account small{display:block;color:#667085;font-size:10px;margin-top:3px;overflow-wrap:anywhere}
+    .fb-badge{margin-left:auto;font-size:10px;padding:5px 8px;border-radius:99px;background:#dcfce7;color:#166534;white-space:nowrap}
+    .fb-config{background:#f8faff;border:1px solid #e5ebf5;padding:11px;border-radius:12px;margin-bottom:11px}
+    .fb-config p{margin:0 0 7px;font-size:11px;line-height:1.5;color:#667085}
+    #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#101828;color:#fff;padding:11px 15px;border-radius:10px;font-size:13px;box-shadow:0 8px 30px #10182830;display:none;max-width:90vw;z-index:5}
+    @media(max-width:860px){.layout{grid-template-columns:1fr}.top{padding:17px 18px}.wrap{margin:16px auto}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}}
+    @media(max-width:440px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.item{display:block}.actions{justify-content:flex-start;margin-top:10px}.row{grid-template-columns:1fr}.head{align-items:flex-start}.image-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.image-card img{height:125px}}
+  </style>
+</head>
+<body>
+<header class="top">
+  <div><div class="brand">Marketplace Auto Poster</div><div class="sub">V2 · Quản lý nội dung & nhóm mục tiêu</div></div>
+  <button class="btn primary" onclick="loadAll()">↻ Làm mới</button>
+</header>
+<main class="wrap">
+  <div class="notice"><strong>Lưu ý:</strong> Facebook Login cần Meta App ID và sự chấp thuận public_profile. App sẽ hiện tên/avatar thật khi Facebook xác thực phiên. Nhóm mục tiêu được lưu thủ công; Meta không còn API Groups để app tự đăng bài vào nhóm. Khoa tự chọn nhóm trên Facebook và bấm Publish. Không public Web Admin lên Internet/VPS khi chưa có đăng nhập quản trị.</div>
+  <section class="stats">
+    <div class="stat"><span>Tổng tin đăng</span><strong id="total">0</strong></div>
+    <div class="stat"><span>Bản nháp</span><strong id="drafts">0</strong></div>
+    <div class="stat"><span>Lịch chờ</span><strong id="pending">0</strong></div>
+  </section>
+  <div class="layout">
+    <section>
+      <div class="panel">
+        <div class="head"><h2>Danh sách tin đăng</h2><button class="btn primary" onclick="newListing()">＋ Thêm tin</button></div>
+        <div id="listings" class="list"><div class="empty">Đang tải dữ liệu...</div></div>
+      </div>
+      <div class="panel">
+        <div class="head"><h2>Lịch đăng đã tạo</h2><span class="muted">Giờ hiển thị theo máy</span></div>
+        <div id="schedules"><div class="empty">Đang tải lịch...</div></div>
+      </div>
+    </section>
+    <aside>
+      <div class="panel">
+        <div class="head"><h2 id="formTitle">Tạo tin đăng</h2><button class="btn" onclick="resetForm()">Làm mới form</button></div>
+        <form id="listingForm">
+          <input id="listingId" type="hidden">
+          <label for="title">Tiêu đề *</label><input id="title" maxlength="200" required placeholder="Ví dụ: Studio apartment in District 4">
+          <div class="row">
+            <div><label for="price">Giá (VND)</label><input id="price" type="number" min="0" step="1000" value="0"></div>
+            <div><label for="category">Danh mục</label><select id="category"><option>Property Rentals</option><option>Room Rentals</option><option>Other Property</option></select></div>
+          </div>
+          <label for="location">Địa điểm</label><input id="location" maxlength="300" placeholder="Quận, TP.HCM">
+          <label>Hình ảnh · tối đa 10 ảnh, 8 MB/ảnh</label>
+          <div id="dropZone" class="dropzone" role="button" tabindex="0">
+            <strong>Kéo thả ảnh vào đây hoặc bấm để chọn</strong>
+            <span>Hỗ trợ JPEG, PNG, WebP · ảnh được tải lên server, không cần nhập đường dẫn</span>
+            <input id="imageFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+          </div>
+          <div id="imageGrid" class="image-grid"></div>
+          <div class="muted" id="imageHint" style="margin-top:6px">Có thể kéo thả để đổi thứ tự; trên điện thoại dùng nút ↑ ↓.</div>
+          <label for="description">Mô tả</label><textarea id="description" maxlength="10000" placeholder="Mô tả căn hộ..."></textarea>
+          <label>Chọn nhóm mục tiêu cho listing này</label>
+          <div id="listingGroupChecks" class="group-checks"><div class="empty">Bạn chưa thêm nhóm nào.</div></div>
+          <div class="muted" style="margin-top:6px">Lựa chọn này giúp lưu nhóm cần đăng và nhắc lại khi mở Facebook; ứng dụng không tự tick nhóm trên Facebook.</div>
+          <div class="form-actions"><button class="btn primary" type="submit">Lưu tin đăng</button><button class="btn danger" type="button" id="deleteBtn" onclick="deleteCurrent()" disabled>Xóa tin</button><button class="btn" type="button" onclick="copyListingContent()">Copy nội dung</button><button class="btn dark" type="button" onclick="openMarketplace()">Mở form Marketplace</button></div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="head"><h2>Nhóm Facebook mục tiêu</h2><span class="muted">Tự quản lý URL</span></div>
+        <div class="muted" style="margin-bottom:8px">Thêm link nhóm bạn đã biết hoặc có quyền đăng. Ứng dụng không tự quét danh sách nhóm từ Facebook.</div>
+        <form id="groupForm">
+          <input id="groupId" type="hidden">
+          <label for="groupName">Tên nhóm</label><input id="groupName" maxlength="120" required placeholder="Ví dụ: Apartment for rent HCMC">
+          <label for="groupUrl">URL nhóm Facebook</label><input id="groupUrl" type="url" required placeholder="https://www.facebook.com/groups/...">
+          <label for="groupNotes">Ghi chú (không bắt buộc)</label><input id="groupNotes" maxlength="500" placeholder="Quy định đăng bài, khu vực...">
+          <div class="form-actions"><button class="btn primary" type="submit" id="groupSaveButton">Lưu nhóm</button><button class="btn" type="button" onclick="resetGroupForm()">Hủy sửa</button></div>
+        </form>
+        <div id="groupManager" style="margin-top:12px"><div class="empty">Đang tải nhóm...</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="head"><h2>Tài khoản Facebook</h2><button class="btn" type="button" onclick="refreshFacebookStatus()">Làm mới trạng thái</button></div>
+        <div class="fb-config">
+          <label for="facebookAppId">Meta App ID</label>
+          <input id="facebookAppId" inputmode="numeric" autocomplete="off" placeholder="Nhập App ID từ Meta for Developers">
+          <div class="form-actions"><button class="btn" type="button" onclick="saveFacebookAppId()">Lưu App ID</button></div>
+          <p>App ID là mã công khai, không phải App Secret. Facebook Login cần một Meta App và quyền public_profile. Không nhập App Secret vào đây.</p>
+        </div>
+        <div id="facebookStatus" class="fb-status warning">Chưa cấu hình Facebook Login.</div>
+        <div id="facebookAccount"></div>
+        <div class="form-actions">
+          <button class="btn primary" type="button" onclick="connectFacebook()">Kết nối tài khoản Facebook</button>
+          <button class="btn" type="button" onclick="openFacebookHome()">Mở Facebook / đổi nick</button>
+        </div>
+        <div class="form-actions">
+          <button class="btn dark" type="button" onclick="openMarketplace()">Mở trang tạo listing</button>
+          <button class="btn danger" type="button" onclick="clearSavedFacebookProfile()">Xóa thông tin nick đã lưu</button>
+        </div>
+        <div class="muted" style="margin-top:9px">Khi tài khoản Facebook đang đăng nhập trong cùng Chrome/Edge, Facebook Login có thể nhận diện phiên đó và hiển thị bước “Continue as…”. Khoa vẫn cần chấp thuận kết nối app. Tên/avatar lấy từ public_profile; app không đọc cookie, mật khẩu hoặc lưu access token.</div>
+      </div>
+
+      <div class="panel">
+        <div class="head"><h2>Lên lịch dự kiến</h2></div>
+        <form id="scheduleForm">
+          <label for="scheduleListing">Chọn tin đăng</label><select id="scheduleListing" required><option value="">Chọn tin đăng...</option></select>
+          <label for="scheduledAt">Thời gian</label><input id="scheduledAt" type="datetime-local" required>
+          <label for="notes">Ghi chú</label><input id="notes" maxlength="500" placeholder="Kiểm tra nội dung trước khi đăng">
+          <div class="form-actions"><button class="btn dark" type="submit">＋ Lưu lịch</button></div>
+        </form>
+        <div class="muted" style="margin-top:8px">Lịch hiện mới được lưu/hủy; chưa có worker tự thực thi.</div>
+      </div>
+    </aside>
+  </div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+let listings = [];
+let schedules = [];
+let targetGroups = [];
+let imageItems = [];
+let draggedImageIndex = -1;
+let editingGroupId = null;
+const $ = id => document.getElementById(id);
+const mediaKeyPattern = /^[a-f0-9]{32}\.(jpg|png|webp)$/i;
+const money = value => new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(Number(value||0));
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(message){const el=$('toast');el.textContent=message;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',3200);}
+async function request(url, options={}) {
+  const response=await fetch(url,{headers:{...(options.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(options.headers||{})},...options});
+  if(!response.ok){let message=response.status+' '+response.statusText;try{const data=await response.json();message=data.detail||data.message||data.title||JSON.stringify(data.errors||data);}catch{}throw new Error(message);}
+  if(response.status===204)return null;
+  return response.json();
+}
+async function loadAll(){
+  try{
+    [listings,schedules,targetGroups]=await Promise.all([request('/api/listings'),request('/api/schedules'),request('/api/groups')]);
+    renderListings();renderSchedules();renderStats();renderSelect();renderGroupManager();
+    if(!$('listingId').value) renderListingGroupChecks([]);
+    await refreshFacebookStatus();
+  }catch(error){toast('Không tải được dữ liệu: '+error.message);}
+}
+function renderStats(){
+  $('total').textContent=listings.length;
+  $('drafts').textContent=listings.filter(x=>x.status==='Draft').length;
+  $('pending').textContent=schedules.filter(x=>x.status==='Pending').length;
+}
+function groupNames(ids){return (ids||[]).map(id=>targetGroups.find(g=>g.id===id)?.name).filter(Boolean);}
+function renderListings(){
+  const root=$('listings');
+  if(!listings.length){root.innerHTML='<div class="empty">Chưa có tin đăng. Tạo tin đầu tiên ở khung bên phải.</div>';return;}
+  root.innerHTML=listings.map(x=>{
+    const names=groupNames(x.targetGroupIds||[]);
+    return '<article class="item"><div><h3>'+esc(x.title)+'</h3><p>'+esc(x.location||'Chưa có địa điểm')+' · '+esc(x.category)+'</p><div class="price">'+money(x.price)+'</div><span class="pill">'+esc(x.status)+'</span>'+(names.length?'<div>'+names.map(n=>'<span class="pill">'+esc(n)+'</span>').join('')+'</div>':'')+'</div><div class="actions"><button class="btn" onclick="editListing('+x.id+')">Sửa</button><button class="btn" onclick="startSchedule('+x.id+')">Lên lịch</button></div></article>';
+  }).join('');
+}
+function renderSchedules(){
+  const root=$('schedules');
+  if(!schedules.length){root.innerHTML='<div class="empty">Chưa có lịch nào.</div>';return;}
+  root.innerHTML=schedules.map(x=>'<div class="schedule"><div><strong>'+esc(x.listingTitle)+'</strong><small>'+new Date(x.scheduledAtUtc).toLocaleString('vi-VN')+' · '+esc(x.notes||'Không có ghi chú')+'</small><span class="pill">'+esc(x.status)+'</span></div>'+(x.status==='Pending'?'<button class="btn danger" onclick="cancelSchedule('+x.id+')">Hủy lịch</button>':'')).join('');
+}
+function renderSelect(){
+  const select=$('scheduleListing');const current=select.value;
+  select.innerHTML='<option value="">Chọn tin đăng...</option>'+listings.map(x=>'<option value="'+x.id+'">'+esc(x.title)+'</option>').join('');
+  if(current)select.value=current;
+}
+function renderListingGroupChecks(selectedIds=[]){
+  const root=$('listingGroupChecks');
+  if(!targetGroups.length){root.innerHTML='<div class="empty">Hãy thêm nhóm ở phần bên dưới trước.</div>';return;}
+  const selected=new Set(selectedIds.map(Number));
+  root.innerHTML=targetGroups.map(g=>'<label class="group-check"><input type="checkbox" value="'+g.id+'" '+(selected.has(g.id)?'checked':'')+'><span><strong>'+esc(g.name)+'</strong>'+(g.notes?'<br><small>'+esc(g.notes)+'</small>':'')+'</span><a href="'+esc(g.url)+'" target="_blank" rel="noopener noreferrer">Mở nhóm ↗</a></label>').join('');
+}
+function getSelectedGroupIds(){return [...$('listingGroupChecks').querySelectorAll('input[type=checkbox]:checked')].map(x=>Number(x.value));}
+function renderGroupManager(){
+  const root=$('groupManager');
+  if(!targetGroups.length){root.innerHTML='<div class="empty">Chưa có nhóm nào được lưu.</div>';return;}
+  root.innerHTML=targetGroups.map(g=>'<div class="group-row"><div><strong>'+esc(g.name)+'</strong><small>'+esc(g.url)+'</small></div><div class="actions"><button class="btn" onclick="editGroup('+g.id+')">Sửa</button><button class="btn danger" onclick="deleteGroup('+g.id+')">Xóa</button></div></div>').join('');
+}
+function resetGroupForm(){editingGroupId=null;$('groupForm').reset();$('groupId').value='';$('groupSaveButton').textContent='Lưu nhóm';}
+function editGroup(id){
+  const group=targetGroups.find(g=>g.id===id);if(!group)return;
+  editingGroupId=id;$('groupId').value=id;$('groupName').value=group.name;$('groupUrl').value=group.url;$('groupNotes').value=group.notes;
+  $('groupSaveButton').textContent='Cập nhật nhóm';
+}
+$('groupForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const body={name:$('groupName').value.trim(),url:$('groupUrl').value.trim(),notes:$('groupNotes').value.trim()};
+  try{
+    await request(editingGroupId?'/api/groups/'+editingGroupId:'/api/groups',{method:editingGroupId?'PUT':'POST',body:JSON.stringify(body)});
+    toast(editingGroupId?'Đã cập nhật nhóm.':'Đã thêm nhóm.');resetGroupForm();await loadAll();
+  }catch(error){toast('Lưu nhóm thất bại: '+error.message);}
+});
+async function deleteGroup(id){
+  const group=targetGroups.find(g=>g.id===id);if(!group)return;
+  if(!confirm('Xóa nhóm "'+group.name+'"? Nhóm sẽ bị bỏ khỏi các listing đã chọn.'))return;
+  try{await request('/api/groups/'+id,{method:'DELETE'});toast('Đã xóa nhóm.');await loadAll();}
+  catch(error){toast('Xóa nhóm thất bại: '+error.message);}
+}
+function clearImages(){
+  for(const item of imageItems){if(item.url&&item.file)URL.revokeObjectURL(item.url);}
+  imageItems=[];
+}
+function savedImageItems(paths){
+  clearImages();
+  imageItems=(paths||'').split('|').filter(Boolean).map(key=>{
+    const valid=mediaKeyPattern.test(key);
+    return {key:valid?key:null,file:null,url:valid?'/api/media/'+encodeURIComponent(key):null,name:valid?key:'Ảnh cũ · cần tải lên lại',legacy:!valid};
+  });
+  renderImageItems();
+}
+function renderImageItems(){
+  const root=$('imageGrid');
+  root.innerHTML=imageItems.map((item,index)=>{
+    const preview=item.url?'<img src="'+esc(item.url)+'" alt="Ảnh '+(index+1)+'">':'<div style="height:105px;display:grid;place-items:center;background:#f2f4f7;color:#667085;font-size:11px">Ảnh cũ</div>';
+    const download=item.url?'<a href="'+esc(item.url)+'" download="'+esc(item.name)+'">Tải</a>':''; return '<div class="image-card" draggable="true" data-index="'+index+'">'+preview+'<div class="image-name">'+(index+1)+'. '+esc(item.name)+'</div><div class="image-actions"><button type="button" onclick="moveImage('+index+',-1)" '+(index===0?'disabled':'')+'>↑</button><button type="button" onclick="moveImage('+index+',1)" '+(index===imageItems.length-1?'disabled':'')+'>↓</button>'+download+'<button type="button" class="remove" onclick="removeImage('+index+')">Xóa</button></div></div>';
+  }).join('');
+  $('imageHint').textContent=imageItems.length+' ảnh · kéo thả để đổi thứ tự; điện thoại dùng ↑ ↓. Ảnh cũ dạng đường dẫn local cần tải lên lại.';
+}
+function addFiles(fileList){
+  const files=[...fileList];
+  if(imageItems.length+files.length>10){toast('Mỗi listing tối đa 10 ảnh.');return;}
+  for(const file of files){
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('Chỉ hỗ trợ JPEG, PNG hoặc WebP.');continue;}
+    if(file.size>8*1024*1024){toast('Ảnh '+file.name+' vượt quá 8 MB.');continue;}
+    imageItems.push({key:null,file,url:URL.createObjectURL(file),name:file.name});
+  }
+  renderImageItems();
+}
+function removeImage(index){
+  const [removed]=imageItems.splice(index,1);if(removed?.file&&removed.url)URL.revokeObjectURL(removed.url);renderImageItems();
+}
+function moveImage(index,delta){
+  const target=index+delta;if(target<0||target>=imageItems.length)return;
+  [imageItems[index],imageItems[target]]=[imageItems[target],imageItems[index]];renderImageItems();
+}
+function startImageDrag(event,index){draggedImageIndex=index;event.dataTransfer.effectAllowed='move';event.currentTarget.classList.add('dragging');}
+function endImageDrag(event){event.currentTarget.classList.remove('dragging');}
+function dropImage(event,index){
+  if(event.dataTransfer.files?.length)return;
+  event.preventDefault();if(draggedImageIndex<0||draggedImageIndex===index)return;
+  const [item]=imageItems.splice(draggedImageIndex,1);imageItems.splice(index,0,item);draggedImageIndex=-1;renderImageItems();
+}
+$('imageGrid').addEventListener('dragstart',event=>{
+  const card=event.target.closest('.image-card');if(!card)return;
+  startImageDrag(event,Number(card.dataset.index));
+});
+$('imageGrid').addEventListener('dragend',event=>{const card=event.target.closest('.image-card');if(card)endImageDrag(event);draggedImageIndex=-1;});
+$('imageGrid').addEventListener('dragover',event=>{if(draggedImageIndex>=0&&!event.dataTransfer.files?.length)event.preventDefault();});
+$('imageGrid').addEventListener('drop',event=>{
+  if(event.dataTransfer.files?.length){event.preventDefault();addFiles(event.dataTransfer.files);return;}
+  const card=event.target.closest('.image-card');if(card)dropImage(event,Number(card.dataset.index));
+});
+$('dropZone').addEventListener('click',event=>{if(event.target.id!=='imageFiles')$('imageFiles').click();});
+$('dropZone').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();$('imageFiles').click();}});
+$('imageFiles').addEventListener('change',event=>{addFiles(event.target.files);event.target.value='';});
+$('dropZone').addEventListener('dragover',event=>{event.preventDefault();$('dropZone').classList.add('dragover');});
+$('dropZone').addEventListener('dragleave',()=> $('dropZone').classList.remove('dragover'));
+$('dropZone').addEventListener('drop',event=>{event.preventDefault();$('dropZone').classList.remove('dragover');if(event.dataTransfer.files?.length)addFiles(event.dataTransfer.files);});
+async function uploadPendingImages(){
+  const pending=imageItems.filter(item=>item.file);
+  if(!pending.length)return;
+  const form=new FormData();for(const item of pending)form.append('files',item.file,item.name);
+  const response=await fetch('/api/media/upload',{method:'POST',body:form});
+  if(!response.ok){let message=response.status+' '+response.statusText;try{const data=await response.json();message=data.detail||data.title||message;}catch{}throw new Error(message);}
+  const result=await response.json();let offset=0;
+  for(const item of imageItems){
+    if(!item.file)continue;
+    const uploaded=result.files[offset++];
+    if(item.url)URL.revokeObjectURL(item.url);
+    item.file=null;item.key=uploaded.fileName;item.url=uploaded.url;item.name=uploaded.fileName;item.legacy=false;
+  }
+  renderImageItems();
+}
+function resetForm(){
+  $('listingForm').reset();$('listingId').value='';$('price').value='0';$('formTitle').textContent='Tạo tin đăng';$('deleteBtn').disabled=true;
+  clearImages();renderImageItems();renderListingGroupChecks([]);
+}
+function newListing(){resetForm();$('title').focus();}
+function editListing(id){
+  const x=listings.find(item=>item.id===id);if(!x)return;
+  $('listingId').value=x.id;$('title').value=x.title;$('price').value=x.price;$('category').value=x.category;
+  $('location').value=x.location;$('description').value=x.description;
+  savedImageItems(x.imagePaths);renderListingGroupChecks(x.targetGroupIds||[]);
+  $('formTitle').textContent='Chỉnh sửa tin #'+x.id;$('deleteBtn').disabled=false;
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+$('listingForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const id=$('listingId').value;
+  const saveButton=$('listingForm').querySelector('button[type=submit]');
+  saveButton.disabled=true;saveButton.textContent='Đang lưu...';
+  try{
+    await uploadPendingImages();
+    const body={title:$('title').value.trim(),price:Number($('price').value||0),category:$('category').value,location:$('location').value.trim(),imagePaths:imageItems.map(x=>x.key).filter(Boolean).join('|'),description:$('description').value.trim(),status:'Draft',targetGroupIds:getSelectedGroupIds()};
+    await request(id?'/api/listings/'+id:'/api/listings',{method:id?'PUT':'POST',body:JSON.stringify(body)});
+    toast(id?'Đã cập nhật tin đăng.':'Đã tạo tin đăng.');resetForm();await loadAll();
+  }catch(error){toast('Lưu thất bại: '+error.message);}
+  finally{saveButton.disabled=false;saveButton.textContent='Lưu tin đăng';}
+});
+async function deleteCurrent(){
+  const id=$('listingId').value;if(!id)return;
+  if(!confirm('Xóa tin đăng này? Các lịch và lựa chọn nhóm liên quan cũng sẽ bị xóa.'))return;
+  try{await request('/api/listings/'+id,{method:'DELETE'});resetForm();toast('Đã xóa tin đăng.');await loadAll();}
+  catch(error){toast('Xóa thất bại: '+error.message);}
+}
+function startSchedule(id){$('scheduleListing').value=String(id);$('scheduledAt').focus();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
+$('scheduleForm').addEventListener('submit',async event=>{
+  event.preventDefault();const localValue=$('scheduledAt').value;
+  const body={listingId:Number($('scheduleListing').value),scheduledAtUtc:new Date(localValue).toISOString(),notes:$('notes').value.trim()};
+  try{await request('/api/schedules',{method:'POST',body:JSON.stringify(body)});$('scheduleForm').reset();toast('Đã lưu lịch dự kiến, chưa đăng bài.');await loadAll();}
+  catch(error){toast('Không lưu được lịch: '+error.message);}
+});
+async function cancelSchedule(id){
+  if(!confirm('Hủy lịch này?'))return;
+  try{await request('/api/schedules/'+id+'/cancel',{method:'PUT'});toast('Đã hủy lịch.');await loadAll();}
+  catch(error){toast('Hủy lịch thất bại: '+error.message);}
+}
+async function copyListingContent(){
+  const groupList=groupNames(getSelectedGroupIds());
+  const content=[
+    'TITLE: '+$('title').value.trim(),
+    'PRICE: '+$('price').value+' VND',
+    'LOCATION: '+$('location').value.trim(),
+    '',
+    $('description').value.trim(),
+    '',
+    'TARGET GROUPS:',
+    ...(groupList.length?groupList.map(name=>'- '+name):['(Chưa chọn nhóm)'])
+  ].join('\n');
+  try{await navigator.clipboard.writeText(content);toast('Đã copy nội dung và danh sách nhóm mục tiêu.');}
+  catch(error){toast('Không copy được. Hãy cấp quyền Clipboard cho trình duyệt.');}
+}
+let facebookSdkReady=false;
+let facebookInitialized=false;
+let facebookAccount=null;
+window.fbAsyncInit=function(){
+  facebookSdkReady=true;
+  const appId=localStorage.getItem('mpaFacebookAppId')||'';
+  $('facebookAppId').value=appId;
+  if(appId) initializeFacebookSdk(appId);
+  else showFacebookSetup();
+};
+function showFacebookSetup(){
+  $('facebookStatus').textContent='Cần Meta App ID để xác thực tài khoản và hiện avatar thật.';
+  $('facebookStatus').className='fb-status warning';
+  renderSavedFacebookProfile(false,readSavedFacebookProfile());
+}
+function saveFacebookAppId(){
+  const appId=$('facebookAppId').value.trim();
+  if(!/^\d{5,}$/.test(appId)){toast('App ID phải là chuỗi số hợp lệ.');return;}
+  localStorage.setItem('mpaFacebookAppId',appId);
+  localStorage.removeItem('mpaFacebookProfile');
+  toast('Đã lưu Meta App ID. Đang tải Facebook Login…');
+  window.location.reload();
+}
+function initializeFacebookSdk(appId){
+  if(!facebookSdkReady||!window.FB)return;
+  if(facebookInitialized)return;
+  try{
+    FB.init({appId,cookie:true,xfbml:false,version:'v27.0'});
+    facebookInitialized=true;
+    FB.getLoginStatus(handleFacebookLoginStatus,true);
+  }catch(error){
+    $('facebookStatus').textContent='Không khởi tạo được Facebook SDK: '+error.message;
+    $('facebookStatus').className='fb-status warning';
+  }
+}
+function handleFacebookLoginStatus(response){
+  if(response&&response.status==='connected'){
+    loadFacebookProfile();
+    return;
+  }
+  const saved=readSavedFacebookProfile();
+  $('facebookStatus').textContent=response&&response.status==='not_authorized'
+    ? 'Facebook đang mở nhưng tài khoản này chưa cấp quyền cho ứng dụng.'
+    : 'Chưa có phiên Facebook Login được cấp quyền cho ứng dụng trong trình duyệt này.';
+  $('facebookStatus').className='fb-status warning';
+  renderSavedFacebookProfile(false,saved);
+}
+function readSavedFacebookProfile(){
+  try{return JSON.parse(localStorage.getItem('mpaFacebookProfile')||'null');}
+  catch{return null;}
+}
+function renderSavedFacebookProfile(connected,profile=facebookAccount){
+  const root=$('facebookAccount');
+  if(!profile){root.innerHTML='';return;}
+  const avatar=profile.pictureUrl
+    ? '<img class="fb-avatar" src="'+esc(profile.pictureUrl)+'" alt="Facebook avatar" referrerpolicy="no-referrer">'
+    : '<div class="fb-avatar"></div>';
+  root.innerHTML='<div class="fb-account">'+avatar+'<div><strong>'+esc(profile.name||'Facebook user')+'</strong><small>ID: '+esc(profile.id||'—')+'</small><small>'+(connected?'Đã xác thực với Facebook Login':'Nick đã lưu lần trước · chưa xác thực phiên hiện tại')+'</small></div>'+(connected?'<span class="fb-badge">Đang kết nối</span>':'')+'</div>';
+}
+function loadFacebookProfile(){
+  if(!facebookInitialized||!window.FB)return;
+  FB.api('/me',{fields:'id,name,picture.width(160).height(160)'},function(profile){
+    if(!profile||profile.error||!profile.id){
+      $('facebookStatus').textContent='Đăng nhập thành công nhưng không lấy được hồ sơ: '+(profile?.error?.message||'Không có dữ liệu.');
+      $('facebookStatus').className='fb-status warning';
+      return;
+    }
+    facebookAccount={
+      id:String(profile.id),
+      name:profile.name||'Facebook user',
+      pictureUrl:profile.picture?.data?.url||'',
+      updatedAt:new Date().toISOString()
+    };
+    localStorage.setItem('mpaFacebookProfile',JSON.stringify(facebookAccount));
+    $('facebookStatus').textContent='Đã xác thực tài khoản Facebook bằng public_profile.';
+    $('facebookStatus').className='fb-status connected';
+    renderSavedFacebookProfile(true,facebookAccount);
+  });
+}
+function refreshFacebookStatus(){
+  if(!localStorage.getItem('mpaFacebookAppId')){
+    showFacebookSetup();
+    return;
+  }
+  if(!facebookInitialized){
+    $('facebookStatus').textContent='Facebook SDK đang tải. Kiểm tra kết nối mạng hoặc App ID.';
+    $('facebookStatus').className='fb-status warning';
+    return;
+  }
+  FB.getLoginStatus(handleFacebookLoginStatus,true);
+}
+function connectFacebook(){
+  if(!facebookInitialized){
+    toast('Hãy lưu Meta App ID trước. Không dùng App Secret.');
+    return;
+  }
+  FB.login(function(response){
+    if(response&&response.authResponse){
+      loadFacebookProfile();
+    }else{
+      $('facebookStatus').textContent='Bạn chưa cấp quyền Facebook Login. Nick hiện tại chưa được xác thực với app.';
+      $('facebookStatus').className='fb-status warning';
+      toast('Facebook Login đã bị hủy hoặc chưa được cấp quyền.');
+    }
+  },{scope:'public_profile',return_scopes:true});
+}
+function openFacebookHome(){
+  window.open('https://www.facebook.com/','_blank','noopener,noreferrer');
+  toast('Đổi tài khoản trên Facebook, quay lại đây rồi bấm Làm mới trạng thái.');
+}
+function clearSavedFacebookProfile(){
+  if(!confirm('Xóa tên/avatar đã lưu trong Marketplace Auto Poster? Thao tác này không đăng xuất Facebook.'))return;
+  localStorage.removeItem('mpaFacebookProfile');
+  facebookAccount=null;
+  renderSavedFacebookProfile(false,null);
+  refreshFacebookStatus();
+  toast('Đã xóa thông tin nick đã lưu trong ứng dụng.');
+}
+function openMarketplace(){
+  if(!facebookInitialized||!facebookAccount){
+    toast('Facebook chưa xác thực xong. Hãy kết nối tài khoản và chờ hiện avatar trước.');
+    return;
+  }
+  const names=groupNames(getSelectedGroupIds());
+  window.open('https://www.facebook.com/marketplace/create/','_blank','noopener,noreferrer');
+  toast(names.length?'Đã mở Marketplace. Danh sách nhóm mục tiêu: '+names.join(', ')+'. Hãy tự chọn nhóm Facebook nếu giao diện cho phép.':'Đã mở trang tạo listing Marketplace.');
+}
+$('facebookAppId').value=localStorage.getItem('mpaFacebookAppId')||'';
+loadAll();
+const facebookSdkScript=document.createElement('script');
+facebookSdkScript.async=true;
+facebookSdkScript.defer=true;
+facebookSdkScript.src='https://connect.facebook.net/vi_VN/sdk.js';
+document.head.appendChild(facebookSdkScript);
+</script>
+</body>
+</html>
