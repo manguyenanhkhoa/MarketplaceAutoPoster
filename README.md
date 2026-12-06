@@ -26,8 +26,8 @@ dotnet run --project .\src\MarketplaceAutoPoster\MarketplaceAutoPoster.csproj
 - Ảnh được lưu trên server trong thư mục dữ liệu, database chỉ giữ tên file theo thứ tự; không cần lưu đường dẫn từ máy người dùng.
 - Quản lý danh sách URL nhóm Facebook do người dùng tự thêm.
 - Chọn các nhóm mục tiêu cho từng listing.
-- Mở Facebook login và trang tạo listing Marketplace trong tab mới của trình duyệt người dùng.
-- Đăng nhập/2FA bằng phiên Chrome/Edge hiện tại; ứng dụng không nhận mật khẩu hoặc đọc cookie.
+- Facebook Login SDK chính thức; dùng phiên Chrome/Edge hiện tại để SSO sau khi người dùng chấp thuận kết nối.
+- Hiện tên, avatar và App-Scoped User ID lấy từ public_profile; lưu metadata trong localStorage của trình duyệt. Không lưu mật khẩu, cookie hoặc access token.
 - CRUD lịch dự kiến và hủy lịch trong SQLite.
 
 ### Chạy Web Admin local trên Windows
@@ -40,13 +40,25 @@ dotnet run --project .\src\MarketplaceAutoPoster.Web\MarketplaceAutoPoster.Web.c
 
 Mở dashboard tại http://localhost:5080/ và Swagger tại http://localhost:5080/swagger. Không cần cài Playwright Chromium cho Web Admin.
 
-Nút đăng nhập mở tab Facebook trong chính trình duyệt đang sử dụng Web Admin. Mật khẩu và cookie ở trong profile Chrome/Edge do trình duyệt quản lý; Web API không nhận hoặc lưu chúng. Khi mở Web Admin trên điện thoại, tab Facebook cũng mở trên chính điện thoại đó. Trạng thái “đã đăng nhập” là xác nhận thủ công được lưu ở trình duyệt hiện tại, không phải xác minh tài khoản qua API.
+### Cấu hình Facebook Login
+
+1. Tạo một Meta App tại https://developers.facebook.com/apps và thêm sản phẩm Facebook Login cho Web.
+2. Trong cài đặt app, thêm domain localhost và địa chỉ website http://localhost:5080/ (và cấu hình redirect/JavaScript SDK theo hướng dẫn hiển thị trong Meta App Dashboard).
+3. Nếu app vẫn ở Development Mode, tài khoản Facebook dùng thử phải có vai trò Admin, Developer hoặc Tester trong Meta App.
+4. Sao chép **App ID** (không phải App Secret), dán vào ô Meta App ID trong Web Admin và bấm Lưu App ID.
+5. Bấm Kết nối tài khoản Facebook. Nếu cùng Chrome/Edge đã đăng nhập Facebook, Facebook Login có thể hiển thị Continue as; người dùng vẫn phải chấp thuận quyền public_profile.
+
+Khi SDK nhận trạng thái connected, dashboard gọi /me với các field id, name, picture và hiện avatar/tên tài khoản. Tên, App-Scoped User ID, URL ảnh đại diện và thời điểm xác thực gần nhất được lưu ở localStorage của trình duyệt để hiển thị lại; access token không được lưu. Khi mở lại dashboard, SDK kiểm tra trạng thái đăng nhập Facebook Login trước khi đánh dấu tài khoản đang kết nối. Nếu chưa có App ID hoặc chưa cấp quyền, dashboard sẽ báo chưa kết nối thay vì hiện trạng thái giả.
+
+Facebook Login không thể âm thầm lấy thông tin một tài khoản chưa cấp quyền cho app. Nó có thể tận dụng phiên đăng nhập hiện tại để giảm thao tác nhập lại mật khẩu, nhưng cần consent rõ ràng.
 
 ### Quản lý nhóm Facebook — giới hạn nền tảng
 
-Bạn có thể thêm URL nhóm mình biết, lưu tên/ghi chú, rồi chọn nhóm mục tiêu theo từng listing. Ứng dụng không tự quét danh sách nhóm thành viên.
+Bạn có thể thêm URL nhóm mình biết, lưu tên/ghi chú, rồi chọn nhóm mục tiêu theo từng listing. Danh sách tên/URL và các lựa chọn này được lưu trong SQLite.
 
-Đây là trợ lý chuẩn bị niêm yết: sau khi mở Marketplace, người dùng tự kiểm tra nội dung, tự chọn “List in more places”/nhóm nếu Facebook hiển thị tùy chọn đó và tự bấm Publish. Không có API Groups chính thức cho ứng dụng này tự xuất bản bài viết vào nhóm; tài liệu Meta cho biết edge /user/groups không hỗ trợ publishing. Không có thao tác tự tick nhóm hay tự đăng hàng loạt.
+Không thể xây tính năng tự quét toàn bộ membership và tự đăng nhóm dựa trên API Groups cũ: Meta đã loại bỏ Groups API cùng các quyền publish_to_groups và groups_access_member_info từ ngày 22/04/2024. Trang tham chiếu /user/groups cũng nêu edge đó không hỗ trợ publishing. Các tài liệu còn hiển thị user_groups có thể là tài liệu legacy; không nên coi đó là quyền đang được bảo đảm cho app mới.
+
+Luồng hỗ trợ hiện tại: chọn các nhóm đã lưu, mở Marketplace, copy nội dung và tự kiểm tra/chọn nhóm mà Facebook hiển thị rồi bấm Publish. Không tự động tick nhóm, gọi endpoint nội bộ không công khai hay đăng hàng loạt.
 
 ### API endpoints
 
@@ -75,5 +87,5 @@ Web API hiện chưa có đăng nhập quản trị/phân quyền. Chỉ chạy 
 
 - Worker chạy lịch nền.
 - Tự động submit listing hoặc tự động chọn/tick nhóm trên Facebook.
-- Xác minh đăng nhập Facebook tự động.
+- Tự động lấy danh sách toàn bộ nhóm thành viên qua API chính thức (Groups API cũ đã bị gỡ).
 - Đồng bộ database giữa nhiều máy.
