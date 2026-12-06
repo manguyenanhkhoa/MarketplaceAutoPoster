@@ -486,20 +486,13 @@ function clearSavedFacebookProfile(){
   toast('Đã xóa thông tin nick đã lưu trong ứng dụng.');
 }
 function openMarketplace(){
-  if(!facebookInitialized){
-    toast('Cần cấu hình Meta App ID và kết nối Facebook trước.');
+  if(!facebookInitialized||!facebookAccount){
+    toast('Facebook chưa xác thực xong. Hãy kết nối tài khoản và chờ hiện avatar trước.');
     return;
   }
-  FB.getLoginStatus(function(response){
-    if(!response||response.status!=='connected'){
-      toast('Facebook Login chưa được xác thực. Hãy kết nối tài khoản trước.');
-      handleFacebookLoginStatus(response);
-      return;
-    }
-    const names=groupNames(getSelectedGroupIds());
-    window.open('https://www.facebook.com/marketplace/create/','_blank','noopener,noreferrer');
-    toast(names.length?'Đã mở Marketplace. Danh sách nhóm mục tiêu: '+names.join(', ')+'. Hãy tự chọn nhóm Facebook nếu giao diện cho phép.':'Đã mở trang tạo listing Marketplace.');
-  },true);
+  const names=groupNames(getSelectedGroupIds());
+  window.open('https://www.facebook.com/marketplace/create/','_blank','noopener,noreferrer');
+  toast(names.length?'Đã mở Marketplace. Danh sách nhóm mục tiêu: '+names.join(', ')+'. Hãy tự chọn nhóm Facebook nếu giao diện cho phép.':'Đã mở trang tạo listing Marketplace.');
 }
 loadAll();
 const facebookSdkScript=document.createElement('script');
