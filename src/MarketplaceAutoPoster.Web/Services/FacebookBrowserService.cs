@@ -69,6 +69,13 @@ public sealed class FacebookBrowserService : IAsyncDisposable
     {
         if (_context is not null && _page is not null && !_page.IsClosed) return;
 
+        if (_context is not null)
+        {
+            try { await _context.CloseAsync(); } catch { /* The user may have closed Chromium manually. */ }
+            _context = null;
+            _page = null;
+        }
+
         _playwright ??= await Playwright.CreateAsync();
         _context = await _playwright.Chromium.LaunchPersistentContextAsync(
             _profileDirectory,
