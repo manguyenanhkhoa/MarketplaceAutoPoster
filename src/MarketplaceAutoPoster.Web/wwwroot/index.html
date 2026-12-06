@@ -52,7 +52,7 @@
   <button class="btn primary" onclick="loadAll()">↻ Làm mới</button>
 </header>
 <main class="wrap">
-  <div class="notice"><strong>Lưu ý:</strong> Đăng nhập Facebook được thực hiện thủ công trong cửa sổ Chromium riêng; ứng dụng không nhận mật khẩu. Nhóm mục tiêu là danh sách URL do bạn tự lưu. Facebook hiện không cung cấp API chính thức cho ứng dụng này tự đăng bài vào nhóm; khi mở Marketplace, bạn phải tự chọn nhóm trên giao diện Facebook và tự bấm Publish. Không public Web Admin lên Internet/VPS khi chưa có đăng nhập quản trị.</div>
+  <div class="notice"><strong>Lưu ý:</strong> Đăng nhập Facebook mở tab Facebook bình thường trong trình duyệt bạn đang dùng; mật khẩu/cookie không đi qua API ứng dụng. Nhóm mục tiêu là URL do bạn tự lưu. Ứng dụng không tự chọn nhóm hoặc đăng bài; khi mở Marketplace, bạn tự chọn nhóm trên Facebook và bấm Publish. Không public Web Admin lên Internet/VPS khi chưa có đăng nhập quản trị.</div>
   <section class="stats">
     <div class="stat"><span>Tổng tin đăng</span><strong id="total">0</strong></div>
     <div class="stat"><span>Bản nháp</span><strong id="drafts">0</strong></div>
@@ -111,7 +111,7 @@
 
       <div class="panel">
         <div class="head"><h2>Kết nối Facebook</h2><button class="btn" onclick="refreshFacebookStatus()">Kiểm tra</button></div>
-        <div id="facebookStatus" class="fb-status">Chưa mở cửa sổ Facebook.</div>
+        <div id="facebookStatus" class="fb-status">Chưa xác nhận đăng nhập Facebook trong trình duyệt này.</div>
         <div class="form-actions">
           <button class="btn primary" type="button" onclick="connectFacebook()">Mở đăng nhập Facebook</button>
           <button class="btn" type="button" onclick="confirmFacebookLogin()">Tôi đã đăng nhập</button>
@@ -119,7 +119,7 @@
         <div class="form-actions">
           <button class="btn dark" type="button" onclick="openMarketplace()">Mở trang tạo listing</button>
         </div>
-        <div class="muted" style="margin-top:9px">Đăng nhập/2FA do bạn thao tác trực tiếp trong Chromium. Nút xác nhận chỉ ghi nhận lời xác nhận của bạn, không phải xác minh tài khoản tự động. Phiên đăng nhập được giữ trong profile riêng trên máy chạy Web API.</div>
+        <div class="muted" style="margin-top:9px">Đăng nhập và 2FA diễn ra trực tiếp trên Facebook trong tab mới, bằng phiên đăng nhập của Chrome/Edge đang dùng. Nút xác nhận chỉ lưu lựa chọn trên trình duyệt hiện tại; ứng dụng không đọc cookie, không nhận mật khẩu và không tự xác minh tài khoản.</div>
       </div>
 
       <div class="panel">
@@ -353,27 +353,32 @@ async function copyListingContent(){
   catch(error){toast('Không copy được. Hãy cấp quyền Clipboard cho trình duyệt.');}
 }
 async function refreshFacebookStatus(){
-  try{
-    const status=await request('/api/facebook/status');
-    const box=$('facebookStatus');box.textContent=status.message;
-    box.className='fb-status '+(status.userConfirmedLogin?'connected':status.browserRunning?'warning':'');
-  }catch(error){$('facebookStatus').textContent='Chưa kiểm tra được: '+error.message;}
+  const confirmed=localStorage.getItem('mpaFacebookManualConfirmed')==='true';
+  const box=$('facebookStatus');
+  box.textContent=confirmed
+    ? 'Bạn đã xác nhận đăng nhập trong trình duyệt này. Trạng thái Facebook không được ứng dụng tự xác minh.'
+    : 'Chưa xác nhận đăng nhập Facebook trong trình duyệt này.';
+  box.className='fb-status '+(confirmed?'connected':'warning');
 }
-async function connectFacebook(){
-  try{await request('/api/facebook/login/open',{method:'POST',body:'{}'});toast('Đã mở Chromium. Đăng nhập Facebook thủ công trong cửa sổ mới.');await refreshFacebookStatus();}
-  catch(error){toast('Không mở được Facebook: '+error.message);}
+function connectFacebook(){
+  localStorage.setItem('mpaFacebookManualConfirmed','false');
+  window.open('https://www.facebook.com/login/','_blank','noopener,noreferrer');
+  toast('Đã mở Facebook trong tab mới. Đăng nhập và hoàn tất 2FA trực tiếp trên Facebook.');
+  refreshFacebookStatus();
 }
-async function confirmFacebookLogin(){
-  try{const status=await request('/api/facebook/login/confirm',{method:'POST',body:'{}'});$('facebookStatus').textContent=status.message;$('facebookStatus').className='fb-status connected';toast('Đã ghi nhận xác nhận của bạn.');}
-  catch(error){toast('Chưa thể xác nhận: '+error.message);}
+function confirmFacebookLogin(){
+  localStorage.setItem('mpaFacebookManualConfirmed','true');
+  refreshFacebookStatus();
+  toast('Đã lưu xác nhận thủ công trên trình duyệt này.');
 }
-async function openMarketplace(){
-  try{
-    const names=groupNames(getSelectedGroupIds());
-    const status=await request('/api/facebook/marketplace/open',{method:'POST',body:'{}'});
-    toast(names.length?'Đã mở Marketplace. Nhớ chọn nhóm trên Facebook: '+names.join(', '):'Đã mở trang tạo listing Marketplace.');
-    $('facebookStatus').textContent=status.message;$('facebookStatus').className='fb-status connected';
-  }catch(error){toast('Không mở được Marketplace: '+error.message);}
+function openMarketplace(){
+  if(localStorage.getItem('mpaFacebookManualConfirmed')!=='true'){
+    toast('Hãy mở Facebook, đăng nhập thủ công rồi bấm Tôi đã đăng nhập.');
+    return;
+  }
+  const names=groupNames(getSelectedGroupIds());
+  window.open('https://www.facebook.com/marketplace/create/','_blank','noopener,noreferrer');
+  toast(names.length?'Đã mở Marketplace. Nhớ tự chọn nhóm trên Facebook: '+names.join(', '):'Đã mở trang tạo listing Marketplace.');
 }
 loadAll();
 </script>
