@@ -14,6 +14,11 @@ public sealed class SqliteStore
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MarketplaceAutoPoster")
             : Path.GetFullPath(configured);
         Directory.CreateDirectory(dataDirectory);
+        if (!OperatingSystem.IsWindows())
+        {
+            try { File.SetUnixFileMode(dataDirectory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute); }
+            catch (PlatformNotSupportedException) { }
+        }
         var databasePath = Path.Combine(dataDirectory, "marketplace.db");
         _connectionString = new SqliteConnectionStringBuilder
         {
