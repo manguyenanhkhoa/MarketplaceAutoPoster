@@ -35,8 +35,6 @@ appsettings.*.json
 *.tmp
 *.zip
 
-# V2 uploads and persistent Facebook session
+# V2 uploaded media
 uploads/
 **/uploads/
-FacebookBrowserProfile/
-**/FacebookBrowserProfile/
