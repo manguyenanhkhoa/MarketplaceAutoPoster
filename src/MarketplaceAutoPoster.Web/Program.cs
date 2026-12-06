@@ -13,6 +13,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "MarketplaceAutoPoster.Web" }));
 
 var listings = app.MapGroup("/api/listings");
