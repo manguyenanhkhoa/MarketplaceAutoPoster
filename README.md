@@ -62,7 +62,8 @@ Bạn có thể thêm URL nhóm mình biết, lưu tên/ghi chú, rồi chọn n
 Mặc định dữ liệu nằm tại %LOCALAPPDATA%\MarketplaceAutoPoster\:
 - marketplace.db
 - uploads\ — ảnh listing đã tải lên
-- FacebookBrowserProfile\ — phiên Chromium; chứa cookie đăng nhập và phải được bảo vệ như mật khẩu
+
+Trên Linux, app đặt quyền thư mục dữ liệu và ảnh upload chỉ cho tài khoản chạy ứng dụng đọc/ghi. Phiên Facebook do Chrome/Edge quản lý trong profile trình duyệt của người dùng, không được lưu ở thư mục dữ liệu của Web API.
 
 Trên Linux/VPS, đặt biến môi trường MPA_DATA_DIR thành thư mục persistent, ví dụ /var/lib/marketplace-auto-poster. Database local trên laptop không tự đồng bộ sang database trên VPS.
 
