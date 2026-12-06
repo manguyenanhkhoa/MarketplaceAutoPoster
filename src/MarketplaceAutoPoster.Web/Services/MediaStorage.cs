@@ -19,6 +19,7 @@ public sealed class MediaStorage
             : Path.GetFullPath(configured);
         _directory = Path.Combine(dataDirectory, "uploads");
         Directory.CreateDirectory(_directory);
+        RestrictDirectory(_directory);
     }
 
     public async Task<IReadOnlyList<UploadedMediaDto>> SaveAsync(IFormFileCollection files, CancellationToken ct)
@@ -61,6 +62,7 @@ public sealed class MediaStorage
                 throw;
             }
 
+            RestrictFile(destination);
             results.Add(new UploadedMediaDto(fileName, $"/api/media/{fileName}", contentType, file.Length));
         }
 
@@ -78,6 +80,20 @@ public sealed class MediaStorage
         fileName.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ? "image/jpeg" :
         fileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png" :
         fileName.EndsWith(".webp", StringComparison.OrdinalIgnoreCase) ? "image/webp" : null;
+
+    private static void RestrictDirectory(string path)
+    {
+        if (OperatingSystem.IsWindows()) return;
+        try { File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute); }
+        catch (PlatformNotSupportedException) { }
+    }
+
+    private static void RestrictFile(string path)
+    {
+        if (OperatingSystem.IsWindows()) return;
+        try { File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite); }
+        catch (PlatformNotSupportedException) { }
+    }
 
     private static (string? Extension, string? ContentType) DetectImage(byte[] header, int length)
     {
